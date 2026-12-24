@@ -26,7 +26,8 @@ const SITE = {
   // { date: "March 2026", title: "What happened", text: "One or two sentences.", link: "" },
   news: [],
 
-  // Best first. "image" can be a file name such as "images/project.jpg", or "".
+  // Best first. Add "video" to show a video, with "image" as its cover picture.
+  // "image" can be a file name such as "images/project.jpg", or "".
   // { title: "", text: "The problem, what you did, the result.", tags: ["PyTorch"], image: "", link: "" },
   projects: [
     {
@@ -49,6 +50,15 @@ const SITE = {
       text: "Live monitoring for carburizing, cooling and tempering. It reads factory sensor data, spots anomalies in each process and alerts operators. Team project.",
       tags: ["Anomaly detection", "Real-time data", "FastAPI"],
       image: "",
+      link: "",
+    },
+    {
+      title: "Rotameter reader for heat treatment",
+      text: "Heat-treatment furnaces often rely on glass-tube gas meters that someone has to read by eye. This vision system reads them from a camera: it finds the float in each tube, turns its height into a percentage of the scale, and tracks the change over time. The video shows it on a real gas panel, reading ammonia, propane and air.",
+      tags: ["Computer vision", "Gauge reading", "Heat treatment"],
+      image: "images/rotameter-reader.jpg",
+      video: "videos/rotameter-reader.mp4",
+      alt: "Video of a green gas panel with glass-tube flow meters and the readings shown above them",
       link: "",
     },
     {
