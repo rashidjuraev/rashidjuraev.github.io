@@ -5,7 +5,7 @@
 
 const SITE = {
   name: "Rashid Juraev",
-  headline: "Teaching computers to read medical images",
+  headline: "AI that reads medical images and runs on the factory floor",
   intro:
     "I’m Rashid Juraev, a Ph.D. student in Artificial Intelligence at Kyungpook National University and an AI engineer at ITSCO in South Korea. I design fast, lightweight models for medical image segmentation, and build AI software for factories.",
   photo:
