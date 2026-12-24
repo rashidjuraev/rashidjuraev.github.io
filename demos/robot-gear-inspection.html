@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot gear inspection cell</title>
+<meta name="claude:search" content="An interactive 3D model of a gear inspection cell where a vision language model agent drives a fixed six-axis robot like a human inspector: it holds each gear by its bore, chooses its own views in front of a single camera, brings suspicious teeth closer, spins the rim, scans with a 3D laser profiler, blows off dust, calls several vision models and asks a person when unsure, before passing or rejecting the gear. Each gear has its own case, from clean to dented. A live log shows the agent's reasoning and tool calls. Below are the agent toolbox, timing, sizing, parts and build notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf0);--mute:light-dark(#5a6170,#9aa3b2);--line:light-dark(#dde1e7,#262c36);--soft:light-dark(#f3f5f8,#161a21);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb2f0);--ok:light-dark(#1d6b3a,#5fd08a);--vio:light-dark(#5b3a8c,#b79cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:16px;margin-bottom:6px}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 18px}
+header p{max-width:72ch;color:var(--mute);margin-top:12px;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-block:1px solid var(--line);background:var(--soft)}
+#view{position:relative;height:clamp(500px,78vh,780px);overflow:hidden;touch-action:none}
+#cv{display:block;width:100%;height:100%;cursor:grab}
+#lab{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;font-size:13px;line-height:1.2;white-space:nowrap;transform:translate(8px,-50%);color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-left:2px solid var(--red)}
+.lb::before{content:"";position:absolute;left:-6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--red);transform:translateX(-2px)}
+#camTag,#hmTag{position:absolute;font-size:13px;color:#fff;background:#000c;padding:2px 8px;pointer-events:none}
+#camTag.flash{background:var(--red)}
+#hmBox{position:absolute;left:12px;bottom:12px;pointer-events:none;display:none}
+#hmBox canvas{display:block;width:220px;height:165px;background:#0b0e13;border:1px solid #000}
+#hmTag{position:static;background:#5b3a8c}
+.hud{position:absolute;left:14px;top:14px;right:14px;pointer-events:none;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.hud b{font-size:22px;display:block}
+.hud .card{background:color-mix(in srgb,var(--bg) 90%,transparent);padding:8px 12px;border:1px solid var(--line);max-width:480px}
+.hud .card span{font-size:14px;color:var(--mute)}
+.hud #hTxt{font-style:italic;color:var(--ink)}
+.tag{font-size:13px;display:inline-block;padding:2px 8px;color:#fff;background:var(--red);margin:4px 6px 0 0}
+.tag.q{background:#b7791f}.tag.b{background:#6b7380}.tag.ok{background:var(--ok)}.tag.ng{background:var(--red)}.tag.wait{background:#6b7380}.tag.v{background:#5b3a8c}
+.hud .card .tag{color:#fff}
+.bel{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}.bel .bar{flex:1;min-width:110px;height:8px;background:var(--soft);border:1px solid var(--line);position:relative}.bel i{position:absolute;left:0;top:0;bottom:0;width:50%}.bel em{font-style:normal;font-weight:600;color:var(--ink);min-width:64px;text-align:right}
+#ov{position:absolute;pointer-events:none}
+#opBox{position:absolute;right:14px;top:14px;width:270px;background:var(--bg);border:2px solid #d99a00;padding:10px 12px;font-size:14px;display:none;box-shadow:0 4px 18px #0003}
+#opBox .opb{display:flex;gap:8px;margin:8px 0 4px}#opBox .opb span{flex:1;text-align:center;border:1px solid var(--line);padding:6px}#opBox .opb span.hit{background:var(--ok);color:#fff;border-color:var(--ok)}#opBox small{color:var(--mute)}
+ul.recent{list-style:none;margin:0;padding:0;font-size:14px}ul.recent li{padding:4px 0;border-bottom:1px solid var(--line)}ul.recent b.ok{color:var(--ok)}ul.recent b.ng{color:var(--red)}ul.recent small{color:var(--mute)}
+aside{padding:16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:block;font-size:14px;color:var(--mute)}
+label output{float:right;color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue)}
+.chk{display:flex;align-items:center;gap:8px;min-height:32px;color:var(--ink);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+ol.ph{list-style:none;margin:0;padding:0;font-size:14px;counter-reset:p;columns:2;column-gap:8px}
+ol.ph li{padding:4px 6px;border-left:3px solid transparent;color:var(--mute);counter-increment:p;break-inside:avoid}
+ol.ph li::before{content:counter(p) "  ";font-weight:600}
+ol.ph li.on{border-color:var(--red);color:var(--ink);background:var(--soft)}
+ol.ph li.cam{color:var(--vio)}
+ol.ph li.skip{text-decoration:line-through;opacity:.6}
+.alog{border:1px solid var(--line);background:var(--soft);padding:8px 10px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;height:330px;overflow-y:auto}
+.alog div{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:2px}
+.alog .th{font:italic 14px/1.4 Literata,Georgia,serif;color:var(--vio);margin-top:6px}
+.alog .sep{border-top:1px solid var(--line);margin:10px 0 4px;padding-top:6px;color:var(--mute);font:600 13px Literata,Georgia,serif}
+.alog .op{color:var(--ink);background:color-mix(in srgb,#f0b429 22%,transparent);border-left:3px solid #d99a00;padding:2px 6px}
+.alog .cur{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.alog .c{color:var(--blue)}.alog .r{color:var(--mute)}.alog .ev{color:var(--ink);font-weight:600}.alog .ng{color:var(--red)}.alog .ok{color:var(--ok)}
+.set{border:1px solid var(--line);padding:10px 12px;font-size:14px}
+.set div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.set b{font-weight:600;color:var(--blue);text-align:right}
+section.band{padding:44px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;max-width:72ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));border-top:2px solid var(--ink)}
+.steps div{padding:12px 14px 14px 0;border-bottom:1px solid var(--line)}
+.steps b{color:var(--blue)}.steps .c b{color:var(--vio)}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0;border-top:2px solid var(--ink);margin-top:10px}
+.axes div{padding:12px 16px 14px 0;border-bottom:1px solid var(--line)}
+.axes b{display:block;font-size:20px;color:var(--blue)}
+.gantt{font-size:14px}
+.g-row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:40px}
+.g-track{position:relative;height:24px;background:var(--soft)}
+.g-bar{position:absolute;top:0;bottom:0;background:var(--blue);color:#fff;font-size:13px;padding:2px 5px;overflow:hidden;white-space:nowrap;border-right:1px solid var(--bg)}
+.g-bar.r{background:var(--red)}.g-bar.g{background:#8a929e}.g-bar.v{background:#5b3a8c}
+.g-head .g-track{background:none}
+.g-head .g-track span{position:absolute;top:0;font-size:13px;color:var(--mute);border-left:1px solid var(--line);padding-left:3px;overflow:hidden;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+tr.grp td{font-weight:600;color:var(--vio);border-bottom:1px solid var(--ink);padding-top:16px}
+td.n{white-space:nowrap;font-weight:600}
+td code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--blue);overflow-wrap:anywhere}
+.calc div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.calc b{font-size:20px;color:var(--blue);text-align:right}
+.calc small{display:block;color:var(--mute);font-size:13px}
+ul.notes{padding-left:20px;margin:0}
+ul.notes li{margin-bottom:8px}
+.note{font-size:14px;color:var(--mute)}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;margin-top:10px}
+.ac{border:1px solid var(--line);padding:18px 20px;background:var(--bg)}
+.ac.new{border:2px solid var(--vio)}
+.ac .k{font-size:14px;color:var(--mute)}.ac h3{font-size:24px;margin:2px 0 4px}
+.flow{display:flex;flex-direction:column;margin:12px 0 14px}
+.flow .n{border:1px solid var(--line);background:var(--soft);padding:9px 12px}
+.flow b{display:block}.flow small{display:block;color:var(--mute);font-size:14px}
+.flow .ar{text-align:center;color:var(--mute);line-height:1;padding:4px 0;font-size:18px}
+.flow .n.core{background:var(--vio);border-color:var(--vio);color:#fff}.flow .n.core small{color:#fff;opacity:.85}
+.flow .n.safe{border-left:4px solid var(--ok)}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:2px dashed var(--vio);padding:10px}
+.loop div{background:var(--soft);padding:8px 10px}.loop p{grid-column:1/-1;margin:0;text-align:center;color:var(--vio);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:3px 8px;border:1px solid var(--line);background:var(--bg)}
+ul.pm{list-style:none;padding:0;margin:0}ul.pm li{padding:5px 0 5px 22px;position:relative;border-top:1px solid var(--line)}
+ul.pm li::before{position:absolute;left:2px;font-weight:600}ul.minus li::before{content:"−";color:var(--red)}ul.plus li::before{content:"+";color:var(--ok)}
+details.eng{border-bottom:1px solid var(--line)}
+details.eng>summary{display:block;cursor:pointer;padding:32px 20px;font-weight:600;font-size:clamp(22px,2.6vw,28px);list-style:none}
+details.eng>summary::-webkit-details-marker{display:none}
+details.eng>summary::before{content:"▸ ";color:var(--vio)}details.eng[open]>summary::before{content:"▾ "}
+details.eng>summary small{font-size:15px;font-weight:400;color:var(--mute);margin-left:8px}
+@media(max-width:600px){.loop{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px 0 40px;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}.g-row{grid-template-columns:96px minmax(0,1fr)}#hmBox canvas{width:150px;height:112px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="wrap">
+  <a href="../#projects" style="display:inline-block;padding:10px 0;color:var(--blue)">← Rashid Juraev, projects</a>
+  <h1>A robot that inspects each gear the way a person would</h1>
+  <p>A six-axis robot beside the belt holds each gear by its bore in front of a main camera, with a macro camera, a wrist camera and a 3D laser profiler to call on. A vision language model sees every picture and chooses what to do next. It can tilt the face into side light, bring a suspicious tooth closer, spin the rim past the lens, scan a spot in 3D, or stop early when a defect is clear. No two gears get the same set of views. Good gears go back on the belt B side up; bad ones go into the reject bin.</p>
+</header>
+
+<div class="stage">
+  <div id="view">
+    <canvas id="cv" aria-label="3D model of the robot gear inspection cell"></canvas>
+    <div id="lab"></div>
+    <div id="camTag">Inspection camera, live view</div>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div id="opBox" role="status"><b>Operator tablet</b><div id="opQ"></div><div class="opb"><span id="opP">Pass</span><span id="opR">Reject</span></div><small id="opA"></small></div>
+    <div id="hmBox"><div id="hmTag">3D profiler, height map</div><canvas id="hm" width="220" height="165"></canvas></div>
+    <div class="hud"><div class="card"><b id="hName">Loading 3D model…</b><span id="hTxt">Drag to orbit, scroll to zoom, right-drag to pan.</span><div><span id="hSide" class="tag b">Gear on belt</span><span id="hRes" class="tag wait">Inspection: waiting</span></div><div class="bel" id="bel"><span>Agent's belief</span><div class="bar"><i id="belI"></i></div><em id="belT">OK 50%</em></div></div></div>
+  </div>
+  <aside>
+    <div class="row">
+      <button id="bPlay" class="pri">Pause</button>
+      <button id="bStep">Next step</button>
+      <button id="bReset">Restart</button>
+    </div>
+    <div class="row" id="views">
+      <button data-v="iso" aria-pressed="true">3D</button>
+      <button data-v="close">Close</button>
+      <button data-v="top">Top</button>
+      <button data-v="end">End</button>
+    </div>
+    <div>
+      <label for="iD">Gear diameter <output id="oD">80 mm</output></label>
+      <input id="iD" type="range" min="50" max="100" step="5" value="80">
+      <label for="iT">Gear thickness <output id="oT">20 mm</output></label>
+      <input id="iT" type="range" min="8" max="30" step="1" value="20">
+      <label for="iS">Animation speed <output id="oS">0.8×</output></label>
+      <input id="iS" type="range" min="0.2" max="2" step="0.1" value="0.8">
+      <label class="chk"><input id="cL" type="checkbox" checked> Part labels</label>
+      <label class="chk"><input id="cE" type="checkbox" checked> Robot cell outline</label>
+      <label class="chk"><input id="cX" type="checkbox"> See-through frame</label>
+      <label class="chk"><input id="cC" type="checkbox" checked> Camera view</label>
+    </div>
+    <ol class="ph" id="phList"></ol>
+    <div>
+      <h3>Agent: thoughts and tool calls</h3>
+      <div class="alog" id="alog" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3>Recent gears</h3>
+      <ul class="recent" id="recent"></ul>
+    </div>
+    <div class="set" id="setup"></div>
+  </aside>
+</div>
+
+<section class="band"><div class="wrap">
+  <h2>Two architectures</h2>
+  <p class="lead">The old station is a fixed pipeline: the same pictures and the same program for every gear, then a yes or no. The new one is an agent loop: it looks, thinks about what is still open, picks a tool, and looks again until it is sure. The demo above runs the right-hand design.</p>
+  <div class="arch">
+    <div class="ac">
+      <span class="k">Before</span><h3>Fixed pipeline</h3>
+      <div class="flow">
+        <div class="n"><b>Fixed sensors</b><small>3 cameras, backlight, bar light: same positions, same light, every gear</small></div><div class="ar">↓</div>
+        <div class="n"><b>Fixed vision program</b><small>hand-tuned thresholds, one per known defect</small></div><div class="ar">↓</div>
+        <div class="n"><b>Rule: OK or NG</b><small>a verdict without a reason</small></div><div class="ar">↓</div>
+        <div class="n"><b>PLC sequence</b><small>lift, clamp, rotate, gates, air jet: one hard-coded order of moves</small></div>
+      </div>
+      <ul class="pm minus">
+        <li>Sees only what the fixed cameras see; it can't look closer when unsure</li>
+        <li>A new defect or gear type means new hardware or reprogramming</li>
+        <li>Borderline cases are a guess: false rejects, or bad parts passed</li>
+        <li>No explanation to check or learn from</li>
+      </ul>
+    </div>
+    <div class="ac new">
+      <span class="k">Now</span><h3>Agent with tools</h3>
+      <div class="flow">
+        <div class="n core"><b>Agent: vision language model</b><small>sees every picture, reasons about it, chooses the next action</small></div><div class="ar">↕</div>
+        <div class="loop"><div><b>1 Perceive</b><small>pictures, 3D map, model scores</small></div><div><b>2 Reason</b><small>what is explained, what is open, time left</small></div><div><b>3 Act</b><small>call one tool</small></div><p>↺ repeat until every finding is explained</p></div><div class="ar">↕</div>
+        <div class="n"><b>Tools behind one interface</b><div class="chips"><span>robot.present</span><span>robot.spin</span><span>robot.sweep</span><span>main camera</span><span>macro camera</span><span>wrist camera</span><span>light sectors</span><span>3D profiler</span><span>cv.measure</span><span>cv.anomaly</span><span>cv.segment_defects</span><span>cv3d.check</span><span>memory.similar_cases</span><span>operator.ask</span></div></div><div class="ar">↕</div>
+        <div class="n safe"><b>Safety layer</b><small>motion planner and robot safety controller check every move; the agent can't override them</small></div>
+      </div>
+      <ul class="pm plus">
+        <li>Looks closer only where there is doubt: effort follows the evidence</li>
+        <li>A new check is a new tool or a prompt change, not a new machine</li>
+        <li>Every verdict comes with its reasoning and images</li>
+        <li>When unsure it asks a person, and learns from the answer</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Why a six-axis arm</h2>
+  <p class="lead">An inspector picks up a part and turns it in their hand. They bring a doubtful spot close to their eyes, tilt it against the light, and look at it from another side until they are sure. No two parts get the same set of moves. A six-axis arm is the smallest robot that can do all of this, because a gear in front of a camera has six things to set: three for where it is and three for how it is turned.</p>
+  <div class="axes">
+    <div><b>Distance</b>Bring any spot from 420 mm to 220 mm from the lens: the same detail then covers almost twice as many pixels.</div>
+    <div><b>Centring</b>Put any tooth or any spot on the face in the middle of the picture, where the lens is sharpest.</div>
+    <div><b>Tilt, 2 angles</b>Turn the face up to 45° to the light, so dents and burrs throw shadows; look at tooth flanks from the side.</div>
+    <div><b>Roll</b>Move any tooth to any clock position, or spin the whole rim past the lens.</div>
+  </div>
+  <p class="note" style="margin-top:12px">A SCARA or 4-axis arm can only turn the gear about one axis, so it can't tilt the face. It would need fixed views and several cameras again, as in the old design.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How a cycle goes</h2>
+  <p class="lead">Only the outer steps are fixed. Within steps 3 and 5 the agent chooses each next view from what it has just seen and how much time is left. In the model each gear has its own case, as on a real line: a clean gear, a reflection that looks like a burr, dust, a scratch nobody agrees on, an oil stain, a burr, glare, a dent and a missing tooth. The agent isn't told which. Watch it hesitate, retake a bad picture, blow off dust, scan in 3D, stop early on a clear defect, or hold the gear and ask a person.</p>
+  <div class="steps" id="stepsTxt"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>The agent's toolbox</h2>
+    <p class="note">The agent is a vision language model. It sees every picture itself, and it can also call specialist models that are faster and more exact for one job.</p>
+    <table class="stack">
+      <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="2">Robot arm</td></tr>
+        <tr><td><code>robot.present(face, tilt, turn, roll, dist, aim)</code></td><td>Any view inside the safe zone: tilt and turn ±45°, any roll, 220–420 mm from the lens, aimed at the centre or at one tooth or spot</td></tr>
+        <tr><td><code>robot.spin(tilt, deg, frames)</code></td><td>Spins the rim past the lens and triggers the camera at set angles</td></tr>
+        <tr><td><code>robot.sweep_through_laser(face, speed)</code></td><td>Moves the face in a straight line through the 3D profiler's laser</td></tr>
+        <tr><td><code>robot.pick</code>, <code>regrip</code>, <code>place_on_belt</code>, <code>drop_in_bin</code></td><td>Handling. Pick and regrip hold the gear by its bore; the jaw stroke checks the bore size</td></tr>
+        <tr class="grp"><td colspan="2">Camera, light and 3D</td></tr>
+        <tr><td><code>camera.capture(cam, burst)</code></td><td><b>main</b>: 5 MP, whole gear, liquid-lens focus. <b>macro</b>: 12 MP, 30 mm field, for tiny details. <b>wrist</b>: on the gripper, checks the gear and bore before the pick</td></tr>
+        <tr><td><code>cv.locate(img)</code></td><td>Finds the gear and bore in the wrist picture, so the jaws go in centred</td></tr>
+        <tr><td><code>light.set(sectors)</code></td><td>Segmented ring light: all round, or one or two quarters for side light without moving the gear</td></tr>
+        <tr><td><code>profiler.scan()</code></td><td>Laser line profiler: a height map of the face, to a few µm in height</td></tr>
+        <tr class="grp"><td colspan="2">Vision models</td></tr>
+        <tr><td><code>cv.measure(img)</code></td><td>Classic measurement: outside diameter, bore, tooth count, roundness</td></tr>
+        <tr><td><code>cv.anomaly(img)</code></td><td>Anomaly model trained only on good gears; gives a score and a heat map of where it looks odd</td></tr>
+        <tr><td><code>cv.segment_defects(img)</code></td><td>Detector for dents, scratches, burrs, chips, rust and missing teeth</td></tr>
+        <tr><td><code>cv3d.check(height_map)</code></td><td>Dent depth, burr height, flatness from the 3D scan</td></tr>
+        <tr><td><code>memory.similar_cases(img)</code></td><td>Finds past cases that look alike, with the decisions human inspectors made on them</td></tr>
+        <tr class="grp"><td colspan="2">Control</td></tr>
+        <tr><td><code>time_left()</code></td><td>Seconds left before the next gear arrives</td></tr>
+        <tr><td><code>air.blow(ms)</code></td><td>Blows a spot clean at the air nozzle, to tell loose dust from a real mark</td></tr>
+        <tr><td><code>operator.ask(images, question)</code></td><td>Puts the gear on hold and asks a person, when the agent is unsure</td></tr>
+        <tr><td><code>operator.notify(text)</code></td><td>Tells the line about a trend, such as dust from the washer</td></tr>
+        <tr><td><code>memory.add(case, label)</code></td><td>Saves a person's decision as a new example, so the agent can decide alone next time</td></tr>
+        <tr><td><code>log.record(...)</code></td><td>Saves the result, every image and the reasoning, for traceability and retraining</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>How the agent stays safe and on time</h2>
+    <ul class="notes">
+      <li><b>The agent chooses, the planner checks.</b> Every pose the agent asks for is checked for reach, joint limits, wrist singularity and collisions before the robot moves. A rejected pose comes back as an error, and the agent picks another. The agent never sends joint angles.</li>
+      <li><b>Time budget.</b> The agent knows how many seconds are left. Must-do views come first (overview of both sides and the tooth spin), then the views it chooses to settle a doubt. It stops as soon as the answer is clear.</li>
+      <li><b>Cheap tools first.</b> A picture costs about 1 s and a 3D scan about 1.6 s, so the agent scans only when depth decides the answer: dent or stain, burr or reflection.</li>
+      <li><b>Learns from people.</b> Inspectors' past decisions are kept as examples. <code>memory.similar_cases</code> shows the agent how people judged similar marks, so it follows the plant's own standard.</li>
+      <li><b>When in doubt, ask.</b> If the evidence doesn't agree, the gear goes on hold and <code>operator.ask</code> sends the images and the question to a person. A gear is never passed without a clear result.</li>
+      <li><b>Safety stays in the robot.</b> Speed limits, safe zones and the E-stop live in the robot controller; the agent can stop the robot but can't override them.</li>
+    </ul>
+  </div>
+</div></section>
+
+<details class="eng"><summary class="wrap">Engineering notes <small>timing, sizing, parts, signals, build notes</small></summary>
+<section class="band"><div class="wrap">
+  <h2>Timing for a typical good gear</h2>
+  <p class="note">Estimated real-machine times. The two looking steps vary: a clear reject is often done in about 7 s, while a gear with doubtful marks uses the whole budget. The agent plans against 15 s, with a reserve of 0.8 s.</p>
+  <div class="gantt" id="gantt"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>What changed from the 3-camera frame</h2>
+    <table class="stack">
+      <thead><tr><th>Item</th><th>Before</th><th>Now</th></tr></thead>
+      <tbody>
+        <tr><td>Views</td><td>Fixed: the same pictures of every gear</td><td>Chosen by the agent for each gear, like a person turning it in their hand</td></tr>
+        <tr><td>Handling</td><td>Lift axis, carriage, 2 clamp slides, rotary actuator</td><td>One six-axis robot on a pedestal beside the belt</td></tr>
+        <tr><td>Gripping</td><td>V-pads on the outside diameter</td><td>3-jaw expanding gripper inside the bore; teeth stay free</td></tr>
+        <tr><td>Flip</td><td>Rotary actuator turns the gear</td><td>Fixed V-block stand; the robot regrips from the other side</td></tr>
+        <tr><td>Sensing</td><td>3 cameras, backlight, ring light, low-angle bar</td><td>Main camera with liquid-lens focus, macro camera, wrist camera, segmented ring light, 3D laser profiler</td></tr>
+        <tr><td>Judging</td><td>Fixed vision program, OK or NG</td><td>Agent with several vision models, past cases and a person to ask</td></tr>
+        <tr><td>Stops, reject</td><td>2 air gates, air jet</td><td>1 fixed stop bar; the robot drops bad gears into the bin</td></tr>
+        <tr><td>Gear leaves</td><td>B side up</td><td>B side up, unchanged</td></tr>
+        <tr><td>Footprint</td><td>500 × 500 mm</td><td>About 700 × 1080 mm, with the robot and camera beside the belt</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Sizing for the gear you set</h2>
+    <div class="calc" id="calc"></div>
+    <p class="note" style="margin-top:10px">Steel gear, solid disc less a bore of 0.36 D; friction 0.3 steel jaw on steel bore; safety factor 3; robot acceleration 1 g. Check catalogue limits before ordering.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Parts list</h2>
+  <p class="note">Rough prices; the robot is the big item and varies most between brands. Get local quotes.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Part</th><th>Qty</th><th>Specification</th><th>Example</th><th>Approx.</th></tr></thead>
+    <tbody id="bom"></tbody>
+  </table>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>Signals</h2>
+    <table class="stack">
+      <thead><tr><th>Signal</th><th>Type</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>Input</td><td>Diffuse sensor at the fixed stop: gear in position</td></tr>
+        <tr><td>S2</td><td>Input</td><td>On the regrip stand: gear seated</td></tr>
+        <tr><td>S3</td><td>Input</td><td>In the reject bin: bad gear landed; bin-full warning</td></tr>
+        <tr><td>Gripper</td><td>I/O</td><td>Expand, release; gripped and over-travel switches</td></tr>
+        <tr><td>Trigger</td><td>Output</td><td>From the robot to the light controller, the 3 cameras and the profiler, so pictures and profiles match the robot's position exactly</td></tr>
+        <tr><td>Agent link</td><td>Ethernet</td><td>Agent PC to robot controller, camera, profiler and PLC</td></tr>
+        <tr><td>Safety</td><td>Safety I/O</td><td>E-stop, door switch or light curtain, area scanner for reduced speed</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>Build notes</h2>
+    <ul class="notes">
+      <li>Record a few days of human inspection before go-live: which views inspectors ask for, and why. Use these as examples for the agent, and as a test set every time the model or prompt changes.</li>
+      <li>Keep a fixed set of reference gears, good and bad, and run them through the cell each shift. The agent must reach the same verdicts, even if it takes different views.</li>
+      <li>The liquid lens refocuses in about 20 ms. The robot sends the distance with each pose, so focus is set before the picture is taken.</li>
+      <li>The laser profiler needs the gear to move at a steady speed through the line; use a straight robot move at 50–100 mm/s, with the profiler triggered by the robot.</li>
+      <li>The jaws need a shoulder, so they always go into the bore to the same depth. Plan 2–3 jaw sets for bores of 18–36 mm. Use soft jaw tips if the bore is a finished surface.</li>
+      <li>The stand is a plain V-block with urethane pads and the S2 sensor; nothing moves.</li>
+      <li>Fit a sheet-metal shroud over the camera side and paint the inside matte black, so only the agent's light reaches the gear.</li>
+      <li>The vision language model runs on the local PC, so images never leave the plant and a network outage can't stop the line.</li>
+      <li>Before buying, give a camera and profiler supplier 10–20 defective gears and about 50 good ones for a free feasibility test.</li>
+    </ul>
+  </div>
+</div></section>
+
+</details>
+
+<footer class="wrap">Concept model: dimensions in millimetres, sizes are first estimates for a steel gear up to 100 × 30 mm. Robot link lengths are generic for a 5–7 kg arm. The agent's reasoning in the log is simulated to show how it would work. Example part series are suggestions; confirm against the maker's catalogue.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const P={D:80,T:20,speed:0.8,labels:true,env:true,xray:false,cam:true};
+const V=180;
+const PH=[
+ {id:'feed',n:'Feed',t:'The belt carries a gear against the fixed stop. S1 sees it and the agent is told.'},
+ {id:'pick',n:'Pick by the bore',t:'The robot lowers the jaws into the bore from side A, expands them and lifts the gear.'},
+ {id:'lookB',n:'Look at side B',t:'The agent chooses each view: wide first, then closer, tilted, spun or scanned in 3D, until side B is settled.',c:1},
+ {id:'regrip',n:'Regrip on stand',t:'The gear is set in the fixed V-block. The robot lets go, goes round and grips the bore from side B.'},
+ {id:'lookA',n:'Look at side A',t:'The same free inspection for side A. Skipped when side B already showed a clear defect.',c:1},
+ {id:'decide',n:'Decide',t:'The agent checks that every finding is explained, then gives OK or NG, or asks a person.'},
+ {id:'out',n:'Place or reject',t:'A good gear goes back on the belt B side up; a bad gear goes into the reject bin.'},
+ {id:'home',n:'Return',t:'The result, images and reasoning are logged and the robot returns above the stop.'}];
+const DUR={pick:1.8,regrip:4.4,decide:1.6,out:2.4,home:1.0};
+/* action types the agent can choose from: sim duration, real seconds */
+const AT={over:{d:2.2,rt:1.1,l:'Wide view'},retake:{d:2.0,rt:1.0,l:'Retake'},rake:{d:2.3,rt:1.2,l:'Side light'},macro:{d:2.6,rt:1.4,l:'Macro close-up'},spin:{d:3.3,rt:1.8,l:'Tooth spin'},scan:{d:3.2,rt:1.6,l:'3D scan'},blow:{d:2.4,rt:1.2,l:'Air blow'},ask:{d:6.5,rt:6,l:'Asking a person'}};
+const RT=[1,1.1,4.5,2.6,2.3,.3,1.1,.8];
+
+$('phList').innerHTML=PH.map(p=>`<li${p.c?' class="cam"':''}>${p.n}</li>`).join('');
+$('stepsTxt').innerHTML=PH.map((p,i)=>`<div${p.c?' class="c"':''}><b>${i+1}. ${p.n}</b><br>${p.t}</div>`).join('');
+
+/* timing chart, 15 s window */
+{
+ const tot=15,cum=[0];RT.forEach(v=>cum.push(cum[cum.length-1]+v));
+ const pc=i=>cum[i]/tot*100,L=RT.length;
+ const rows=[
+  ['Robot',[[1,2,'pick'],[2,3,'present, spin, scan'],[3,4,'regrip'],[4,5,'present'],[6,8,'place, return']]],
+  ['Gripper',[[1,3,'in bore, side A'],[3,4,'',1],[4,7,'in bore, side B']]],
+  ['Camera, 3D',[[2,3,'4–8 pictures + scan',1],[4,5,'2–3 pictures',1]]],
+  ['Vision models',[[2,3,'measure, anomaly, defects'],[4,5,'same']]],
+  ['Agent (VLM)',[[2,3,'reasons, picks next view','v'],[4,5,'reasons','v'],[5,6,'',1]]],
+  ['Gear on belt',[[0,1,'in'],[7,8,'out']]]];
+ let h=`<div class="g-row g-head"><div>Step</div><div class="g-track" style="height:20px">${RT.map((v,i)=>`<span style="left:${pc(i)}%;width:${v/tot*100}%">${i+1}</span>`).join('')}<span style="left:${pc(L)}%">spare</span></div></div>`;
+ h+=rows.map(([n,bs])=>`<div class="g-row"><div>${n}</div><div class="g-track">${bs.map(([a,b,t,r])=>`<div class="g-bar${r=='v'?' v':r?' r':''}" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%">${t}</div>`).join('')}${n=='Gear on belt'?`<div class="g-bar g" style="left:${pc(L)}%;width:${100-pc(L)}%"></div>`:''}</div></div>`).join('');
+ h+=`<div class="g-row"><div>Time</div><div class="g-track" style="background:none">${[0,3,6,9,12,15].map(s=>`<span style="position:absolute;left:${s/tot*100}%;font-size:13px;color:var(--mute);transform:translateX(${s==15?'-100%':'0'})">${s} s</span>`).join('')}</div></div>`;
+ $('gantt').innerHTML=h;
+}
+
+/* parts list */
+$('bom').innerHTML=[
+ ['Six-axis robot','1','5–7 kg payload, reach 700–900 mm, ±0.03 mm repeatability, J6 ±360°, external path control over Ethernet, safety I/O','Fanuc LR Mate 200iD/7L, Yaskawa GP7, Epson C8, or a cobot such as UR5e, Doosan M0609, Fairino FR5','$9k–28k'],
+ ['Robot pedestal','1','Steel, 220 × 220 top, about 570 mm high, anchored and levelled to the belt','Welded','$400'],
+ ['Bore gripper','1','3-jaw gripper used for internal grip, ≥ 2 mm stroke per jaw, ≥ 400 N total, gripped and over-travel sensors','Schunk PZN-plus 40, SMC MHS3-25, Zimmer GPD5000','$700–2.5k'],
+ ['Jaw sets','2–3','Slim extended jaws with depth shoulder, one set per bore range, quick-change','Machined, hardened','$300'],
+ ['Regrip stand','1','Fixed V-block with urethane pads on a post, S2 sensor','Machined','$200'],
+ ['Inspection camera','1','5 MP mono GigE, 2/3", global shutter, 25 mm lens with liquid-lens focus 200–450 mm','Basler / Hikrobot camera + Optotune or Varioptic liquid lens','$1,400'],
+ ['Macro camera','1','12 MP mono GigE + macro lens about 0.5×, field about 30 mm, small ring light','Basler ace 2 / Hikrobot + Computar or Edmund macro lens','$2,500'],
+ ['Wrist camera','1','2 MP compact camera with short lens, on the gripper','Basler dart, IDS uEye XC','$500'],
+ ['Segmented ring light','1','Ring light, about 120 mm, 4 separately switched quarters, strobed','Lighting maker (CCS, Smart Vision Lights, LFine)','$400'],
+ ['3D laser profiler','1','Laser line profiler, field about 100 mm wide, height resolution ≤ 5 µm, trigger input','Keyence LJ-X8000, LMI Gocator 2500, SICK Ranger3, or a lower-cost Chinese unit','$3k–12k'],
+ ['Light controller','1','4-channel strobe controller with trigger input','Lighting maker','$250'],
+ ['Sensor post','1','40 × 40 profile post for camera and profiler, fine-adjust brackets','Any 40-series profile','$200'],
+ ['Agent PC','1','Industrial PC, 8+ cores, 64 GB, GPU with 24 GB for the vision language model and the vision models, PoE GigE ports','—','$3,500'],
+ ['Fixed stop, bin, sensors','1 set','Stop bar, reject bin, S1–S3','—','$300'],
+ ['Safety','1 set','Fence with door switch or light curtain, area scanner, E-stop circuit; for a cobot a risk assessment instead','—','$1,500'],
+ ['Light shroud','1','Sheet metal, matte black inside, over the camera side','—','$300']
+].map(r=>`<tr>${r.map((c,i)=>`<td${i==1||i==4?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')+`<tr><td><b>Total, rough</b></td><td></td><td>Robot and gripper ≈ $10–31k; cameras, light, profiler and agent PC ≈ $12–21k; the rest ≈ $3k</td><td></td><td class="n">≈ $25–55k</td></tr>`;
+
+/* ---------- 3D ---------- */
+if(!window.THREE){$('hName').textContent='3D library did not load';$('hTxt').textContent='Reload the page to try again.';}
+else{
+const view=$('view'),cv=$('cv'),camTag=$('camTag'),hmBox=$('hmBox'),hm=$('hm'),hx=hm.getContext('2d');
+const R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R3.setPixelRatio(Math.min(devicePixelRatio,2));
+R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,5,9000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxDistance=5000;
+/* single inspection camera and 3D profiler, far side of the belt */
+const CAMP=new THREE.Vector3(0,200,-424),PV=new THREE.Vector3(0,200,-30);
+const LZ={y:105,z:-412,wd:185};
+const inspCam=new THREE.PerspectiveCamera(24,4/3,5,2000);inspCam.position.copy(CAMP);inspCam.lookAt(PV);
+const MAC=new THREE.Vector3(95,200,-424),macCam=new THREE.PerspectiveCamera(11,4/3,5,2000);macCam.position.copy(MAC);macCam.lookAt(MAC.x,MAC.y,0);
+const NOZ=new THREE.Vector3(-95,200,-380),cellCam=new THREE.PerspectiveCamera(34,4/3,5,2000);cellCam.position.set(-185,265,-395);cellCam.lookAt(-95,195,-318);let wristCam=null,puff=null;const CAMNAME={main:'Main camera',macro:'Macro camera',wrist:'Wrist camera',cell:'Cell camera at the air nozzle'};
+scene.add(new THREE.HemisphereLight(0xffffff,0x80868f,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(500,1300,-700);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:100,far:3500});sun.shadow.bias=-0.0004;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.35);fill.position.set(-700,300,600);scene.add(fill);
+const flashL=new THREE.PointLight(0xffffff,0,700);flashL.position.set(0,200,-400);scene.add(flashL);
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.2,roughness:.5},o||{}));
+const mat={alu:M(0xc5cbd3,{metalness:.25,roughness:.45}),plate:M(0x7a838f,{roughness:.5}),pu:M(0xe8a317,{roughness:.8,metalness:0}),red:M(0xc1121f,{roughness:.5,metalness:.1}),steel:M(0xb9c0c9,{metalness:.35,roughness:.35}),jaw:M(0x8d949e,{metalness:.5,roughness:.3}),blk:M(0x1d2026,{roughness:.6}),dark:M(0x3a404a),cam:M(0x24292f,{roughness:.4}),lens:M(0x111111,{metalness:.6,roughness:.2}),ring:M(0xdfe6ee,{emissive:0xffffff,emissiveIntensity:.1}),bin:M(0x5b6470,{roughness:.7}),rob:M(0xeceef1,{roughness:.42,metalness:.1}),robA:M(0x1764a8,{roughness:.45}),ped:M(0x4a525d,{roughness:.6}),prof:M(0x2f6f9f,{roughness:.4}),laser:new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false})};
+const XR=["alu","plate","blk","cam","ped","bin","dark"];
+
+function bx(p,m,x0,x1,y0,y1,z0,z1){const g=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)||.01,Math.abs(y1-y0)||.01,Math.abs(z1-z0)||.01),m);g.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.castShadow=g.receiveShadow=true;p.add(g);return g}
+function cyl(p,r,len,m,ax,x,y,z){const g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,28),m);if(ax=='x')g.rotation.z=Math.PI/2;if(ax=='z')g.rotation.x=Math.PI/2;g.position.set(x,y,z);g.castShadow=g.receiveShadow=true;p.add(g);return g}
+
+/* belt */
+const tc=document.createElement('canvas');tc.width=tc.height=256;
+{const c=tc.getContext('2d');c.fillStyle='#2a2e35';c.fillRect(0,0,256,256);c.strokeStyle='#343a43';c.lineWidth=2;for(let i=0;i<256;i+=16){c.beginPath();c.moveTo(i,0);c.lineTo(i,256);c.stroke()}c.strokeStyle='#4b535e';c.lineWidth=12;c.beginPath();c.moveTo(96,70);c.lineTo(156,128);c.lineTo(96,186);c.stroke()}
+const btex=new THREE.CanvasTexture(tc);btex.wrapS=btex.wrapT=THREE.RepeatWrapping;btex.repeat.set(5,1);btex.anisotropy=4;
+const stat=new THREE.Group();scene.add(stat);
+{const b=new THREE.Mesh(new THREE.BoxGeometry(1500,4,300),M(0xffffff,{map:btex,roughness:.85,metalness:0}));b.position.y=-2;b.receiveShadow=true;stat.add(b);
+ bx(stat,mat.dark,-750,750,-14,-4,-148,148);
+ for(const s of[-1,1]){bx(stat,mat.alu,-760,760,-75,-15,s*152,s*182);for(const x of[-620,620])bx(stat,mat.alu,x-20,x+20,-640,-75,s*152,s*182)}
+ for(const x of[-750,750])cyl(stat,28,296,mat.steel,'z',x,-32,0);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.12}));sh.rotation.x=-Math.PI/2;sh.position.y=-640;sh.receiveShadow=true;stat.add(sh);
+}
+/* reject bin on the robot side, next to the pedestal */
+const BIN={x0:-70,x1:70,z0:250,z1:370,top:-40,floor:-160};
+const binA=new THREE.Object3D();binA.position.set(0,BIN.top,(BIN.z0+BIN.z1)/2);stat.add(binA);
+{bx(stat,mat.bin,BIN.x0,BIN.x1,BIN.floor-10,BIN.floor,BIN.z0,BIN.z1);
+ for(const[x0,x1,z0,z1]of[[BIN.x0,BIN.x1,BIN.z0,BIN.z0+5],[BIN.x0,BIN.x1,BIN.z1-5,BIN.z1],[BIN.x0,BIN.x0+5,BIN.z0,BIN.z1],[BIN.x1-5,BIN.x1,BIN.z0,BIN.z1]])bx(stat,mat.bin,x0,x1,BIN.floor,BIN.top,z0,z1);
+ bx(stat,mat.ped,-15,15,-640,BIN.floor-10,295,325);bx(stat,mat.blk,BIN.x1,BIN.x1+14,-90,-70,300,320);}
+/* envelope */
+const ENV={x0:-350,x1:350,z0:-540,z1:540,h:760};
+const env=new THREE.Group();scene.add(env);
+{const c=[[ENV.x0,ENV.z0],[ENV.x1,ENV.z0],[ENV.x1,ENV.z1],[ENV.x0,ENV.z1]],pts=[],Hh=ENV.h;
+ for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];for(const y of[-639,Hh])pts.push(new THREE.Vector3(a[0],y,a[1]),new THREE.Vector3(b[0],y,b[1]));pts.push(new THREE.Vector3(a[0],-639,a[1]),new THREE.Vector3(a[0],Hh,a[1]))}
+ const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xc1121f,dashSize:14,gapSize:9}));l.computeLineDistances();env.add(l);
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(ENV.x1-ENV.x0,ENV.z1-ENV.z0),new THREE.MeshBasicMaterial({color:0xc1121f,transparent:true,opacity:.05,depthWrite:false}));f.rotation.x=-Math.PI/2;f.position.y=-638;env.add(f);
+ env.userData.anchor=new THREE.Object3D();env.userData.anchor.position.set(ENV.x1,Hh,ENV.z0);env.add(env.userData.anchor);
+}
+
+/* gears: face A carries the red mark */
+const teethN=D=>Math.max(16,Math.round(D/2.6));
+const missK=D=>Math.round(teethN(D)*.375);
+function gearShape(D,miss){const R=D/2,N=teethN(D),m=D/(N+2),Rr=R-2.25*m,p=2*Math.PI/N,s=new THREE.Shape(),k=missK(D);
+ for(let i=0;i<N;i++){const a=i*p,q=(miss&&i==k)?[[Rr,a-.28*p],[Rr,a+.28*p]]:[[Rr,a-.28*p],[R,a-.12*p],[R,a+.12*p],[Rr,a+.28*p]];q.forEach(([r,t],j)=>{const x=r*Math.cos(t),y=r*Math.sin(t);(i||j)?s.lineTo(x,y):s.moveTo(x,y)})}
+ s.closePath();const h=new THREE.Path();h.absarc(0,0,.18*D,0,Math.PI*2,true);s.holes.push(h);return s}
+function makeGear(D,T,miss){const s=gearShape(D,miss),g=new THREE.Group();
+ const eg=new THREE.ExtrudeGeometry(s,{depth:T,bevelEnabled:false,curveSegments:20});eg.rotateX(-Math.PI/2);eg.translate(0,-T/2,0);
+ const body=new THREE.Mesh(eg,mat.steel);body.castShadow=body.receiveShadow=true;g.add(body);
+ const fg=new THREE.ShapeGeometry(s,20);fg.rotateX(-Math.PI/2);const f=new THREE.Mesh(fg,mat.red);f.position.y=T/2+.4;g.add(f);return g}
+/* point on the rim of tooth i, in the gear's own frame */
+const toothPt=(i,k)=>{const a=i*2*Math.PI/teethN(G.D),R=G.r*(k||1);return new THREE.Vector3(R*Math.cos(a),0,-R*Math.sin(a))};
+
+/* ---------- robot kinematics ----------
+ J1 about vertical, J2 and J3 about horizontal axes, J4-J5-J6 spherical wrist.
+ Links: shoulder offset a1 forward and d1 up, upper arm a2, forearm d4. Tool axis = J6 axis (local x). */
+const RB={x:-200,y:-60,z:340,a1:40,d1:300,a2:300,d4:320};
+const RBV=new THREE.Vector3(RB.x,RB.y,RB.z);
+let J=[1.6,0,0,0,1.2,0],JG=[];
+const _v=new THREE.Vector3(),_m=new THREE.Matrix4(),_m2=new THREE.Matrix4();
+const wrapTo=(a,ref)=>ref+Math.atan2(Math.sin(a-ref),Math.cos(a-ref));
+function armPlane(p,q){_m.makeRotationFromQuaternion(q);_v.set(G.tx,0,0).applyMatrix4(_m);const w=p.clone().sub(_v).sub(RBV);return{w,U:Math.hypot(w.x,w.z)-RB.a1,V:w.y-RB.d1}}
+const reachC=(U,V)=>(U*U+V*V-RB.a2**2-RB.d4**2)/(2*RB.a2*RB.d4);
+function ik(p,q){
+ const{w,U,V}=armPlane(p,q),a2=RB.a2,d4=RB.d4;
+ const t1=wrapTo(Math.atan2(-w.z,w.x),J[0]);
+ let c=reachC(U,V);c=Math.max(-1,Math.min(1,c));
+ const rel=-Math.acos(c),phi1=Math.atan2(V,U)-Math.atan2(d4*Math.sin(rel),a2+d4*Math.cos(rel));
+ const t2=phi1-Math.PI/2,al=phi1+rel,t3=al-t2;
+ _m.makeRotationY(t1).multiply(_m2.makeRotationZ(al));_m.transpose();_m2.makeRotationFromQuaternion(q);_m.multiply(_m2);
+ const e=_m.elements,r=(i,j)=>e[j*4+i];
+ const cb=Math.max(-1,Math.min(1,r(0,0))),b=Math.acos(cb);
+ let s1,s2;
+ if(Math.sin(b)<1e-4){const a=J[3],sum=Math.atan2(r(2,1),r(1,1));s1=[a,b,wrapTo(sum-a,J[5])];s2=s1}
+ else{const a=Math.atan2(r(2,0),r(1,0)),cc=Math.atan2(r(0,2),-r(0,1));
+  s1=[wrapTo(a,J[3]),b,wrapTo(cc,J[5])];s2=[wrapTo(a+Math.PI,J[3]),-b,wrapTo(cc+Math.PI,J[5])]}
+ const cost=s=>Math.abs(s[0]-J[3])+Math.abs(s[1]-J[4])+Math.abs(s[2]-J[5]);
+ const s=cost(s1)<=cost(s2)?s1:s2;
+ J=[t1,t2,t3,s[0],s[1],s[2]];return J}
+function setJoints(){const[j1,j2,j3,j4,j5,j6]=JG;j1.rotation.y=J[0];j2.rotation.z=J[1];j3.rotation.z=J[2];j4.rotation.x=J[3];j5.rotation.z=J[4];j6.rotation.x=J[5]}
+
+/* poses: X = tool axis (from flange towards the gear) */
+function mkPose(p,X,Y){const x=new THREE.Vector3(...X).normalize(),y0=new THREE.Vector3(...Y),y=y0.sub(x.clone().multiplyScalar(y0.dot(x))).normalize(),z=new THREE.Vector3().crossVectors(x,y);
+ return{p:new THREE.Vector3(...p),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}}
+const cp=a=>({p:a.p.clone(),q:a.q.clone()});
+const mix=(a,b,k)=>({p:a.p.clone().lerp(b.p,k),q:a.q.clone().slerp(b.q,k)});
+const XAX=new THREE.Vector3(1,0,0),DEG=Math.PI/180;
+const rollQ=(q,s)=>q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(XAX,s));
+let PO={};
+
+/* motion planner check: reach, wrist singularity, clearance along a straight blend */
+function feasible(a,b,n){const save=J.slice();let ok=true,pj=null;n=Math.max(n||12,12);
+ for(let i=0;i<=n&&ok;i++){const m=mix(a,b,i/n),{U,V}=armPlane(m.p,m.q);if(Math.abs(reachC(U,V))>.96){ok=false;break}
+  ik(m.p,m.q);if(Math.abs(Math.sin(J[4]))<Math.sin(18*DEG))ok=false;
+  if(pj&&(Math.abs(J[3]-pj[3])>40*DEG||Math.abs(J[5]-pj[5])>40*DEG))ok=false;pj=J.slice();
+  if(m.p.z<-335||m.p.y-G.r<20)ok=false}
+ J=save;return ok}
+
+/* the agent's view poses */
+function lookPose(a,rq){const n=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(a.el*DEG,a.az*DEG,0,'YXZ'));
+ const base=mkPose([0,0,0],[n.x,n.y,n.z],[0,1,0]),q=rollQ(base.q,a.roll*DEG);
+ const C=(a.cam=='macro'?MAC:a.cam=='noz'?NOZ:CAMP).clone().add(new THREE.Vector3(0,0,a.dist));
+ if(a.aimL){const gq=q.clone().multiply(rq),o=a.aimL.clone().applyQuaternion(gq);C.sub(o)}
+ return{p:C,q}}
+function spinPose(a,ang){const t=a.el*DEG,base=mkPose([0,CAMP.y,CAMP.z+a.dist+G.r],[Math.cos(t),Math.sin(t),0],[-Math.sin(t),Math.cos(t),0]);return{p:base.p,q:rollQ(base.q,ang)}}
+function sweepPose(a,u){const x=lerp(-(G.r+18),G.r+18,u);const b=mkPose([x,LZ.y,LZ.z+LZ.wd+G.T/2],[0,0,-1],[0,1,0]);return{p:b.p,q:rollQ(b.q,a.roll*DEG)}}
+
+/* rig */
+let rig=null,G={},jaws=[],tcp=null,robotG=null,pool=[],labels=[],laser=null;
+const S={icam:'main',ph:-1,t:0,cyc:0,done:0,ok:0,ng:0,play:true,stepping:false,st:null,res:'',from:null,ev:{},acts:[],ai:-1,at:0,keys:null,bel:.5,belS:.5,belOn:false,boxes:[],glare:false,dn:null};
+const A_={q:0,flash:0,laser:0,puff:0};
+let cur=null;
+function dispose(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose()})}
+function camUnit(p,pos,look){const g=new THREE.Group();g.position.set(...pos);p.add(g);g.lookAt(new THREE.Vector3(...look));
+ bx(g,mat.cam,-22,22,-22,22,-76,-20);cyl(g,15,26,mat.lens,'z',0,0,-7);
+ const t=new THREE.Mesh(new THREE.TorusGeometry(44,7,10,40),mat.ring);t.position.z=10;g.add(t);
+ for(const a of[0,Math.PI/2,Math.PI,3*Math.PI/2])bx(g,mat.plate,Math.cos(a)*30-2,Math.cos(a)*30+2,Math.sin(a)*30-2,Math.sin(a)*30+2,-20,10);return g}
+
+function build(){
+ if(rig){scene.remove(rig);dispose(rig)}
+ rig=new THREE.Group();scene.add(rig);labels=[];
+ const D=P.D,T=P.T,r=D/2,rb=.18*D,fw=Math.max(3,.35*rb),dj=Math.min(T-3,12),xf=180;
+ G={D,T,r,rb,fw,dj,xf,tx:xf+T/2,qg:rb-fw/2,qo:rb-fw/2-2.5,xp:2*r+25,xs:r,Pn:new THREE.Vector3(150,110,232)};
+ const lb=(o,t,off)=>labels.push({o,t,off:off||new THREE.Vector3()});
+
+ /* fixed stop bar on the far rail + S1 */
+ const sb=bx(rig,mat.plate,G.xs,G.xs+10,4,22,-182,20);bx(rig,mat.plate,G.xs,G.xs+10,-15,22,-195,-182);
+ bx(rig,mat.blk,-8,8,6,26,-205,-185);bx(rig,mat.plate,-12,12,-15,6,-205,-185);
+ lb(sb,'Fixed stop + S1',new THREE.Vector3(5,10,-120));
+
+ /* regrip stand: fixed V-block */
+ {const Pn=G.Pn,ap=Pn.y-r*Math.SQRT2,w=Math.max(4,T-6),st=new THREE.Group();st.position.set(Pn.x,0,Pn.z);rig.add(st);
+  bx(st,mat.ped,-15,15,-640,ap-14,-15,15);bx(st,mat.plate,-45,45,-640,-630,-45,45);
+  const c=Math.SQRT1_2;for(const s of[-1,1]){const dx=s*c,dy=c,nx=s*c,ny=-c,at=(u,n)=>[dx*u+nx*n,ap+dy*u+ny*n];
+   const pl=bx(st,mat.plate,-4,4,-r*.45,r*.45,-w/2,w/2);const a=at(r*.5,8);pl.position.set(a[0],a[1],0);pl.rotation.z=-s*Math.PI/4;
+   const pd=bx(st,mat.pu,-2,2,-r*.4,r*.4,-w/2+.5,w/2-.5);const b=at(r*.5,2);pd.position.set(b[0],b[1],0);pd.rotation.z=-s*Math.PI/4}
+  const blk=bx(st,mat.plate,-22,22,ap-14,ap-4,-w/2-4,w/2+4);
+  lb(blk,'Regrip stand, fixed V-block',new THREE.Vector3(30,2.6*r,0))}
+
+ /* sensor post: camera on top, 3D profiler below */
+ bx(rig,mat.alu,-20,20,-640,176,-505,-465);bx(rig,mat.plate,-60,60,-640,-630,-540,-430);
+ bx(rig,mat.plate,-26,26,176,182,-505,-450);
+ const cu=camUnit(rig,[CAMP.x,CAMP.y,CAMP.z-16],[PV.x,PV.y,PV.z]);
+ lb(cu,'Main camera, liquid lens + segmented ring light',new THREE.Vector3(0,50,-40));
+ {const mu=new THREE.Group();mu.position.set(MAC.x,MAC.y,MAC.z-12);rig.add(mu);bx(mu,mat.cam,-16,16,-16,16,-62,-12);cyl(mu,12,44,mat.lens,'z',0,0,10);const mr=new THREE.Mesh(new THREE.TorusGeometry(19,4,8,28),mat.ring);mr.position.z=34;mu.add(mr);
+  bx(rig,mat.plate,20,112,178,184,-500,-460);lb(mu,'Macro camera, 12 MP',new THREE.Vector3(16,26,0))}
+ {bx(rig,mat.plate,-100,-20,186,192,-472,-462);cyl(rig,4,84,mat.steel,'z',NOZ.x,NOZ.y,NOZ.z-44);cyl(rig,4,10,mat.steel,'y',NOZ.x,193,-467);const nz=cyl(rig,6,14,mat.blk,'z',NOZ.x,NOZ.y,NOZ.z-7);lb(nz,'Air nozzle',new THREE.Vector3(-8,12,0));
+  puff=new THREE.Mesh(new THREE.ConeGeometry(16,70,20,1,true),new THREE.MeshBasicMaterial({color:0xdff3ff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));puff.rotation.x=-Math.PI/2;puff.position.set(NOZ.x,NOZ.y,NOZ.z+35);puff.visible=false;rig.add(puff)}
+ const pf=bx(rig,mat.prof,-34,34,LZ.y-22,LZ.y+40,LZ.z-60,LZ.z);bx(rig,mat.blk,-8,8,LZ.y-6,LZ.y+6,LZ.z-1,LZ.z+1);bx(rig,mat.plate,-26,26,LZ.y+40,LZ.y+46,-505,LZ.z-20);
+ lb(pf,'3D laser profiler',new THREE.Vector3(-34,0,0));
+ {const h=60,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,LZ.y,LZ.z, 0,LZ.y+h,LZ.z+LZ.wd+20, 0,LZ.y-h,LZ.z+LZ.wd+20],3));
+  laser=new THREE.Mesh(g,mat.laser);laser.visible=false;rig.add(laser)}
+
+ /* controller + agent PC */
+ const cab=bx(rig,mat.ped,90,240,-640,-300,410,520);bx(rig,mat.blk,100,230,-330,-310,515,522);
+ lb(cab,'Robot controller + agent PC (GPU)',new THREE.Vector3(0,170,0));
+
+ /* robot: pedestal and arm */
+ bx(rig,mat.ped,-300,-100,-640,-70,240,440);bx(rig,mat.plate,-320,-80,-70,-60,220,460);
+ robotG=new THREE.Group();robotG.position.copy(RBV);rig.add(robotG);
+ cyl(robotG,92,16,mat.dark,'y',0,8,0);cyl(robotG,82,56,mat.rob,'y',0,44,0);
+ const j1=new THREE.Group();robotG.add(j1);
+ cyl(j1,70,RB.d1-110,mat.rob,'y',0,(72+RB.d1-38)/2,0);
+ cyl(j1,64,160,mat.rob,'z',RB.a1,RB.d1,0);cyl(j1,40,20,mat.robA,'z',RB.a1,RB.d1,-88);
+ const j2=new THREE.Group();j2.position.set(RB.a1,RB.d1,0);j1.add(j2);
+ const ua=bx(j2,mat.rob,-40,40,0,RB.a2,-44,44);cyl(j2,52,120,mat.rob,'z',0,RB.a2,0);cyl(j2,32,16,mat.robA,'z',0,RB.a2,-66);
+ lb(ua,'Six-axis robot, fixed',new THREE.Vector3(45,0,0));
+ const j3=new THREE.Group();j3.position.set(0,RB.a2,0);j2.add(j3);
+ const j4=new THREE.Group();j3.add(j4);
+ bx(j4,mat.rob,-30,RB.d4-40,-32,32,-32,32);bx(j4,mat.dark,-100,-30,-40,40,-40,40);
+ const j5=new THREE.Group();j5.position.set(RB.d4,0,0);j4.add(j5);
+ cyl(j5,34,86,mat.rob,'z',0,0,0);bx(j5,mat.rob,-45,0,-30,30,-43,-30);bx(j5,mat.rob,-45,0,-30,30,30,43);
+ const j6=new THREE.Group();j5.add(j6);
+ cyl(j6,27,46,mat.rob,'x',47,0,0);cyl(j6,33,10,mat.robA,'x',75,0,0);
+ /* expanding bore gripper: body, slim stem, depth shoulder, 3 jaws */
+ const gb=cyl(j6,34,60,mat.cam,'x',110,0,0);
+ cyl(j6,Math.max(5,rb*.5),xf-4-140,mat.jaw,'x',(140+xf-4)/2,0,0);
+ cyl(j6,rb+3,3,mat.jaw,'x',xf-2.5,0,0);
+ lb(gb,'Expanding bore gripper',new THREE.Vector3(0,40,0));
+ jaws=[];for(let k=0;k<3;k++){const rg=new THREE.Group();rg.rotation.x=k*2*Math.PI/3;j6.add(rg);const jg=new THREE.Group();rg.add(jg);jaws.push(jg);
+  bx(jg,mat.jaw,xf-4,xf+dj,-fw/2,fw/2,-fw/2,fw/2)}
+ {const wc=bx(j6,mat.cam,92,128,34,56,-13,13);cyl(j6,7,12,mat.lens,'x',134,45,0);wristCam=new THREE.PerspectiveCamera(55,4/3,5,1500);wristCam.position.set(141,45,0);wristCam.rotation.y=-Math.PI/2;j6.add(wristCam);lb(wc,'Wrist camera',new THREE.Vector3(0,14,0))}
+ tcp=new THREE.Object3D();tcp.position.set(G.tx,0,0);j6.add(tcp);
+ JG=[j1,j2,j3,j4,j5,j6];
+
+ lb(binA,'Reject bin',new THREE.Vector3(0,0,0));
+ lb(env.userData.anchor,'Robot cell ≈ 700 × 1080 mm');
+
+ /* fixed poses */
+ const T2=T/2,Pn=G.Pn,pn=[Pn.x,Pn.y,Pn.z],add=(a,b)=>a.map((v,i)=>v+b[i]);
+ const DN=[0,-1,0],TOZ=[0,0,1],TONZ=[0,0,-1];
+ PO={home:mkPose([0,T2+80,0],DN,[1,0,0]),down:mkPose([0,T2,0],DN,[1,0,0]),
+  face:mkPose([PV.x,PV.y,PV.z],TONZ,[0,1,0]),via:mkPose([0,170,-15],[1,-1,-1],[0,1,0]),
+  nUp:mkPose(add(pn,[0,45,0]),TOZ,[0,1,0]),nIn:mkPose(pn,TOZ,[0,1,0]),nOut:mkPose(add(pn,[0,0,-60]),TOZ,[0,1,0]),
+  nTop:mkPose(add(pn,[0,r+95,-20]),DN,[1,0,0]),nPre:mkPose(add(pn,[0,0,60]),TONZ,[0,1,0]),nInB:mkPose(pn,TONZ,[0,1,0]),nLift:mkPose(add(pn,[0,45,0]),TONZ,[0,1,0]),
+  mid:mkPose([G.xp*.5,180,30],DN,[1,0,0]),
+  placeUp:mkPose([G.xp,T2+70,0],DN,[1,0,0]),placeDown:mkPose([G.xp,T2+1,0],DN,[1,0,0]),
+  bin:mkPose([0,60,305],DN,[1,0,0]),binUp:mkPose([0,170,240],DN,[1,0,0])};
+
+ pool=[];for(let i=0;i<4;i++){const o=new THREE.Group(),good=makeGear(D,T,false),bad=makeGear(D,T,true);o.add(good,bad);rig.add(o);pool.push({o,good,bad,mode:'off',x:0,y:0,z:0,vy:0,q:new THREE.Quaternion(),rp:new THREE.Vector3(),rq:new THREE.Quaternion(),ng:false,kick:0,id:0,used:0,nv:0})}
+ reset();
+ $('lab').innerHTML=labels.map((l,i)=>`<div class="lb" id="lb${i}">${l.t}</div>`).join('');
+ setupPanel();calc();
+}
+let made=0;
+function newGear(g,x){g.mode='approach';g.x=x;g.y=0;g.vy=0;g.kick=0;g.cs=CASES[made%CASES.length];g.ng=NGC.includes(g.cs);made++;g.id=made;g.used=0;g.nv=0;
+ const r2=mulberry(g.id*977+3);g.z=(r2()-.5)*9;g.yaw=r2()*360;g.q.setFromAxisAngle(new THREE.Vector3(0,1,0),g.yaw*DEG);g.good.visible=g.cs!='missing';g.bad.visible=g.cs=='missing';dress(g)}
+function reset(){
+ made=0;pool.forEach(g=>{g.mode='off'});newGear(pool[0],-G.r-260);
+ J=[1.6,0,0,0,1.2,0];cur=cp(PO.home);for(let i=0;i<4;i++)ik(cur.p,cur.q);
+ Object.assign(A_,{q:G.qo,flash:0,laser:0});
+ Object.assign(S,{ph:-1,t:0,cyc:0,st:null,res:'',from:cp(PO.home),ev:{},acts:[],ai:-1,at:0,keys:null,bel:.5,belS:.5,belOn:false,boxes:[],glare:false});LOG=[];Q=[];RECENT=[];drawLog();drawRecent();hmBox.style.display='none';phaseUI();
+}
+function spawn(){const g=pool.find(g=>g.mode=='off');if(g)newGear(g,-760)}
+const ez=p=>p<=0?0:p>=1?1:p*p*(3-2*p),lerp=(a,b,t)=>a+(b-a)*t;
+
+/* piecewise path from the pose at phase start; route() adds a safe via pose where a straight blend would hit a singularity */
+function path(p,keys){let prev=S.from,u0=0;for(const[u,ps]of keys){if(p<=u)return mix(prev,ps,ez((p-u0)/((u-u0)||1)));prev=ps;u0=u}return cp(prev)}
+function route(keys){const tgt=keys[0][1],V_=[PO.face,PO.via,PO.home,PO.mid],cand=[[]];for(const v of V_)cand.push([v]);for(const v of V_)for(const w of V_)if(v!==w)cand.push([v,w]);const T1={p:PV.clone().add(new THREE.Vector3(0,0,40)),q:S.from.q.clone()};cand.push([T1]);for(const v of V_)cand.push([T1,v]);for(const v of V_)for(const w of V_)if(v!==w)cand.push([T1,v,w]);for(const vs of cand){let a=S.from,ok=true;for(const v of[...vs,tgt]){if(!feasible(a,v)){ok=false;break}a=v}
+  if(ok){if(!vs.length)return keys;const u0=keys[0][0]*.6,n=vs.length;return[...vs.map((v,i)=>[u0*(i+1)/(n+1),v]),...keys]}}return keys}
+
+/* gear world pose; grab stores it relative to the tool, drop puts it back in the world */
+function gearWorld(g){return{p:new THREE.Vector3(g.x,G.T/2+g.y,g.z),q:g.q.clone()}}
+function grab(g){const w=gearWorld(g),qi=cur.q.clone().invert();g.rq.copy(qi).multiply(w.q);g.rp.copy(w.p).sub(cur.p).applyQuaternion(qi);g.mode='held'}
+function heldWorld(g){return{p:g.rp.clone().applyQuaternion(cur.q).add(cur.p),q:cur.q.clone().multiply(g.rq)}}
+function drop(g,mode){const w=heldWorld(g);g.x=w.p.x;g.y=w.p.y-G.T/2;g.z=w.p.z;g.q.copy(w.q);g.mode=mode}
+/* clock position of a gear point as the camera sees it now */
+function clockOf(L){const g=S.st,w=heldWorld(g),pt=L.clone().applyQuaternion(w.q);const a=Math.atan2(pt.y,-pt.x)/DEG;let h=Math.round((90-a)/30)%12;if(h<=0)h+=12;return h}
+
+/* seeded random, so each gear gets its own but repeatable choices */
+const mulberry=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let rnd=Math.random;const R=(a,b)=>a+(b-a)*rnd(),pm=(a,b)=>(rnd()<.5?-1:1)*R(a,b);
+
+/* ---------- cases: what is really on each gear. The agent is not told; it has to find out ---------- */
+const CASES=['clean','reflection','missing','dust','scratch','stain','burr','glare','dent'],NGC=['missing','burr','dent'];
+const FIX_OK=1+1.1+2.6+.3+1.1+.8,FIX_NG=1+1.1+.3+1.1+.8;
+function script(g){const N=teethN(G.D),TP=k=>toothPt(k,.95),kb=g.kb,kr=g.kr,km=missK(G.D),sp=g.spot,sc=g.scr,C=t=>['c','→ '+t];
+ const meas=n=>`OD ${(G.D+.01).toFixed(2)}, bore ${(.36*G.D).toFixed(2)}, ${n}/${N} teeth`;
+ const GB=(lab,col)=>({L:new THREE.Vector3(),rad:G.r,lab,col:col||'g',circ:true});
+ const BX=(L,rad,lab,col)=>({L,rad,lab,col});
+ const overB=(o,bel,box,x)=>Object.assign({t:'over',th:'Side B. Wide view first, the whole face at once.',o,bel,box},x||{});
+ const spinOK=(th,bel)=>({t:'spin',th,o:['ok',`${N} flanks seen, no chips or burrs; tooth tops sharp`],bel});
+ const overA=bel=>({t:'over',th:'Side A now. Wide view first, same as for B.',o:['ok','anomaly 0.02; nothing marked'],bel,box:GB('A side · clean')});
+ const okB=()=>overB(['ok',meas(N)+'; anomaly 0.03'],.82,GB(meas(N)));
+ const bt=toothPt(kb,1);bt.y=-G.T/2+1.4;
+ switch(g.cs){
+ case'clean':return{B:[okB(),spinOK('Clean picture. One spin for the tooth flanks, then move on: no reason to spend longer on this one.',.9)],A:[overA(.96)],
+  end:'Clean on both sides. Three views were enough.',note:'clean, 3 views'};
+ case'reflection':return{B:[overB(['r',`${meas(N)}; anomaly 0.21: bright line on tooth ${kr+1}`],.62,BX(TP(kr),4,'bright edge 0.21','y')),
+  {t:'macro',aimL:TP(kr),aimLab:`tooth ${kr+1}`,th:c=>`Bright edge on the tooth at ${c(TP(kr))} o'clock. A burr, or light catching the tip? Too small for the main camera: take it to the macro, turned a little, so a reflection would move.`,
+   calls:[C('memory.similar_cases(img)')],o:['ok','the line moved when the gear turned: a reflection, not metal. 14 similar past cases, all passed'],bel:.86,box:BX(TP(kr),3,'reflection','g')},
+  spinOK('Burrs rarely come alone. Spin the rim to check the other teeth anyway.',.91)],A:[overA(.95)],
+  end:'The only mark was a reflection.',note:'reflection, not a burr'};
+ case'missing':return{B:[overB(['ng',`${N-1} of ${N} teeth; anomaly 0.91 at the rim`],.15,BX(TP(km),6,'gap 0.91','r')),
+  {t:'macro',aimL:TP(km),aimLab:`tooth ${km+1}`,th:c=>`A gap in the teeth at ${c(TP(km))} o'clock. Look close before calling it: broken off, or never cut?`,
+   o:['ng',`tooth ${km+1} missing down to the root, cut edges clean: never cut`],bel:.02,box:BX(TP(km),4,'missing tooth','r'),
+   post:[['th','That settles it. A missing tooth is a reject whatever side A looks like: skip the regrip and save the time.']]}],A:null,
+  end:'One clear defect is enough.',why:'missing tooth',note:'missing tooth, 2 views'};
+ case'dust':return{B:[overB(['r',`${meas(N)}; small bright speck on the face, 0.7 mm. segment_defects: chip? 0.44`],.55,BX(sp,3,'chip? 0.44','y')),
+  {t:'blow',aimL:sp,aimLab:'speck',th:c=>`A speck near the bore at ${c(sp)} o'clock. Loose dust, or a chip out of the steel? If it's loose, air will move it: cheapest test first.`,o:['r','puff done'],bel:.6},
+  {t:'retake',th:'Look again at the same spot.',o:['ok','speck gone, and the surface under it is intact: it was dust'],bel:.88,box:BX(sp,3,'clear','g')},
+  spinOK('Face is fine. Spin for the teeth.',.92)],A:[overA(.95)],
+  end:'Pass. But this is the third dusty gear this hour: worth telling the line.',endCalls:[C('operator.notify("Dust on 3 of the last 40 gears: check the washer air knife")')],note:'dust, blown off'};
+ case'scratch':return{B:[okB(),spinOK('Clean. Spin for the flanks.',.9)],A:[
+  {t:'over',th:'Side A now. Wide view first.',o:['r','thin line on side A, 9 mm long. segment_defects: scratch 0.48; anomaly 0.55'],bel:.6,box:BX(sc,6,'scratch? 0.48','y')},
+  {t:'rake',th:'Scratch, or just a polishing line? In light from one side a real scratch shows a bright edge.',o:['r','one bright edge: a real line, maybe 5 µm deep. The models still disagree'],bel:.5,box:BX(sc,6,'scratch 0.61','y')},
+  {t:'ask',th:'Past cases are split, and so are the models. Not mine to guess: hold the gear and ask a person.',
+   pre:[['c','→ memory.similar_cases(img)'],['r','← 11 similar: inspectors passed 6, failed 5'],['ev','time_left() = 2.4 s: the belt holds the next gear until the answer comes']],
+   q:'9 mm scratch on side A, outside the contact ring. Cosmetic, or reject?',
+   o:['op','QA operator: outside the contact ring, so it\'s cosmetic. Pass it, and keep it as an example.'],bel:.93,
+   post:[['th','Saved. Next time I can decide one like this myself.'],C('memory.add(case, label="pass: cosmetic, outside contact ring")')]}],
+  end:'Passed on the operator\'s call; question and answer are in the record.',note:'scratch, asked a person'};
+ case'stain':return{B:[overB(['r',`${meas(N)}; dark patch near the bore, 6 mm. anomaly 0.38`],.58,BX(sp,6,'patch 0.38','y')),
+  {t:'rake',th:'Dark patch. If it were a dent, light from one side would show a shadow edge.',o:['r','no clear shadow edge, but the patch is dark enough to hide one'],bel:.6,box:BX(sp,6,'patch ?','y')},
+  {t:'scan',hm:'stain',th:'Pictures can\'t settle it. A dent has depth, a stain doesn\'t: scan it in 3D.',o:['ok','flat within 0.008 mm under the patch: an oil stain'],bel:.9}],A:[overA(.94)],
+  end:'Pass. Oil stain noted; it should wash off downstream.',note:'oil stain, 3D scan'};
+ case'burr':return{B:[overB(['ok',`${meas(N)}; anomaly 0.06; face clean`],.84,GB(meas(N))),
+  {t:'spin',th:'Face is clean. Spin the rim for the teeth.',o:['r',`frame 6: bright spike on tooth ${kb+1}, top edge`],bel:.45,box:BX(bt,4,'spike 0.57','r')},
+  {t:'macro',aimL:bt,aimLab:`tooth ${kb+1}`,th:c=>`Something on tooth ${kb+1} at ${c(bt)} o'clock in the spin. Stop and look close before deciding anything.`,
+   o:['ng','raised burr 0.15 mm on the top edge; limit 0.05 mm'],bel:.06,box:BX(bt,3,'burr 0.15 mm','r'),
+   post:[['th','A burr that size can break off inside the gearbox. Reject; side A doesn\'t matter now.']]}],A:null,
+  end:'Out of limit.',why:`burr on tooth ${kb+1}`,note:`burr on tooth ${kb+1}`};
+ case'glare':return{B:[overB(['r','cv.measure confidence 0.41: glare covers the lower right of the face'],.5,GB('confidence 0.41','y'),{glare:true}),
+  {t:'retake',th:'That picture is no use: the ring light bounces straight back off the face. Tilt it about 10° and switch off the lower quarter of the light, then try again.',
+   pre:[C('light.set(sectors="upper 3")')],o:['ok',`${meas(N)}; anomaly 0.04`],bel:.84,box:GB(meas(N))},
+  spinOK('Good picture now, nothing marked. Spin for the teeth.',.91)],A:[overA(.95)],
+  end:'Clean once the light was right.',note:'glare, retook the picture'};
+ case'dent':return{B:[overB(['r',`${meas(N)}; small dark spot near the bore. anomaly 0.44`],.52,BX(sp,4,'spot 0.44','y')),
+  {t:'rake',th:'Dark spot: dent or stain? Light from one side first; a dent throws a shadow.',o:['r','a crescent shadow on one side: looks like a dent'],bel:.3,box:BX(sp,4,'dent? 0.71','r')},
+  {t:'scan',hm:'dent',th:'Looks like a dent, but measure it before calling it.',o:['ng','dent 0.09 mm deep, 2.4 mm wide; limit 0.05 mm'],bel:.05,post:[['th','Out of limit. Reject; no need to look at side A.']]}],A:null,
+  end:'One measured defect, out of limit.',why:'dent 0.09 mm deep',note:'dent, measured in 3D'};
+ }}
+
+/* defects you can see on the gear */
+const dmat={dent:M(0x22252b,{roughness:.9}),rim:M(0xdfe4ea,{roughness:.25,metalness:.6}),stain:new THREE.MeshStandardMaterial({color:0x3b2a12,transparent:true,opacity:.78,roughness:.15}),dust:M(0xf6f3ea,{roughness:1,metalness:0}),scratch:M(0xf3f5f8,{metalness:.6,roughness:.2}),burr:M(0xf0f4f8,{metalness:.7,roughness:.12})};
+function dress(g){if(g.def){g.o.remove(g.def);dispose(g.def)}const d=new THREE.Group();g.def=d;g.o.add(d);g.dust=null;
+ const r2=mulberry(g.id*131+7),N=teethN(G.D),Rr=G.r-2.25*G.D/(N+2),rho=(G.rb+Rr)/2+1,f1=r2()*6.283,f2=r2()*6.283;
+ g.spot=new THREE.Vector3(rho*Math.cos(f1),-G.T/2,-rho*Math.sin(f1));g.scr=new THREE.Vector3(rho*Math.cos(f2),G.T/2,-rho*Math.sin(f2));
+ g.kb=Math.floor(r2()*N);g.kr=Math.floor(r2()*N);
+ const put=(geo,m,L,dy)=>{const o=new THREE.Mesh(geo,m);o.position.copy(L);o.position.y+=dy;o.rotation.x=Math.PI/2;d.add(o);return o};
+ if(g.cs=='dent'){put(new THREE.CircleGeometry(2.4,20),dmat.dent,g.spot,-.35);put(new THREE.RingGeometry(2.4,3.2,24),dmat.rim,g.spot,-.3)}
+ if(g.cs=='stain'){put(new THREE.CircleGeometry(5.5,24),dmat.stain,g.spot,-.3).scale.set(1.3,.75,1)}
+ if(g.cs=='dust'){const s=new THREE.Group();s.position.copy(g.spot);s.position.y-=.6;d.add(s);g.dust=s;bx(s,dmat.dust,-1,1,-.5,.5,-.7,.7);bx(s,dmat.dust,1.6,2.4,-.4,.4,.8,1.4)}
+ if(g.cs=='scratch'){const s=bx(d,dmat.scratch,-6,6,-.2,.2,-.25,.25);s.position.copy(g.scr);s.position.y+=.65;s.rotation.y=f2+Math.PI/2}
+ if(g.cs=='burr'){const a=g.kb*2*Math.PI/N,c=new THREE.Mesh(new THREE.ConeGeometry(1.1,3.2,8),dmat.burr);c.position.set((G.r+1.2)*Math.cos(a),-G.T/2+1.4,-(G.r+1.2)*Math.sin(a));c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(a),0,-Math.sin(a)));d.add(c)}
+}
+
+/* agent log: thoughts type out, tool calls follow one by one */
+let LOG=[],Q=[],qT=0,RECENT=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(...ls){for(const l of ls)Q.push(l.slice())}
+const logRow=l=>{const[k,t]=l;if(k=='sep')return`<div class="sep">${esc(t)}</div>`;const s=k=='th'&&l.n<t.length?esc(t.slice(0,Math.floor(l.n)))+'<span class="cur">▍</span>':esc(t);return`<div class="${k}">${s}</div>`};
+function drawLog(only){const el=$('alog');
+ if(only&&el.lastElementChild)el.lastElementChild.outerHTML=logRow(LOG[LOG.length-1]);
+ else el.innerHTML=LOG.length?LOG.map(logRow).join(''):'<div class="r">Waiting for a gear…</div>';
+ el.scrollTop=el.scrollHeight;
+ const id=PH[S.ph]?.id;if(id=='lookB'||id=='lookA'){const l=[...LOG].reverse().find(l=>l[0]=='th');if(l)$('hTxt').textContent=l[1].slice(0,Math.ceil(l.n??l[1].length))}}
+function pump(dt){const last=LOG[LOG.length-1];
+ if(last&&last[0]=='th'&&last.n<last[1].length){last.n=Math.min(last[1].length,last.n+dt*110);drawLog(true);return}
+ qT-=dt;if(Q.length&&qT<=0){const l=Q.shift();if(l[0]=='th')l.n=0;LOG.push(l);qT=.12;if(LOG.length>70)LOG=LOG.slice(-70);drawLog()}}
+function drawRecent(){$('recent').innerHTML=RECENT.length?RECENT.map(r=>`<li><b class="${r.ng?'ng':'ok'}">${r.ng?'NG':'OK'}</b> #${r.id} · ${r.n} view${r.n>1?'s':''} · ${r.t.toFixed(1)} s<br><small>${esc(r.note)}</small></li>`).join(''):'<li><small>None yet</small></li>'}
+const fmt=a=>`${a.cam=='macro'?'to="macro", ':a.cam=='noz'?'to="air nozzle", ':''}face="${a.face}", tilt=${a.el.toFixed(0)}°, turn=${a.az.toFixed(0)}°, roll=${a.roll.toFixed(0)}°, dist=${a.dist.toFixed(0)} mm${a.aimLab?`, aim="${a.aimLab}"`:''}`;
+
+/* choose the parameters of one action; the planner rejects poses it can't reach */
+function chooseParams(a,face){const g=S.st;let tries=0,ok=false;a.face=face;a.rej=0;
+ if(a.t=='ask'){a.tg=cp(S.from);a.via=null;return true}
+ const gen=()=>{rnd=Math.random;switch(a.t){
+  case'over':Object.assign(a,{el:pm(0,8),az:pm(0,8),roll:R(0,360),dist:R(380,410)});break;
+  case'retake':Object.assign(a,{el:pm(8,14),az:pm(3,10),roll:R(0,360),dist:R(370,395)});break;
+  case'rake':Object.assign(a,{el:pm(28,40),az:pm(0,15),roll:R(0,360),dist:R(300,340)});break;
+  case'macro':Object.assign(a,{cam:'macro',el:pm(12,25),az:pm(5,18),roll:R(0,360),dist:R(140,170)});break;
+  case'blow':Object.assign(a,{cam:'noz',el:pm(0,6),az:pm(0,6),roll:R(0,360),dist:R(58,68)});break;
+  case'spin':Object.assign(a,{el:pm(5,15),dist:R(330,370),dir:g.id%2?-1:1,roll:0});break;
+  case'scan':Object.assign(a,{roll:R(0,360)});break}};
+ const target=()=>a.t=='spin'?spinPose(a,0):a.t=='scan'?sweepPose(a,0):lookPose(a,g.rq);
+ while(tries<20&&!ok){gen();tries++;const tg=target();a.via=null;
+  ok=feasible(S.from,tg);for(const v of[PO.via,PO.face])if(!ok&&feasible(S.from,v)&&feasible(v,tg)){a.via=v;ok=true}
+  if(ok&&a.t=='spin')for(let k=1;k<=8&&ok;k++)ok=feasible(spinPose(a,a.dir*(k-1)*Math.PI/4),spinPose(a,a.dir*k*Math.PI/4),2);
+  if(ok&&a.t=='scan')ok=feasible(sweepPose(a,0),sweepPose(a,1),6);
+  if(!ok)a.rej++}
+ a.tg=target();return ok}
+
+function startAct(){const a=S.acts[S.ai],g=S.st,face=PH[S.ph].id=='lookB'?'B':'A',C=t=>['c','→ '+t];
+ S.from=cp(cur);S.at=0;a.obs=false;S.boxes=[];S.glare=false;
+ const th=typeof a.th=='function'?a.th(clockOf):a.th;a.tt=.45+th.length/110;
+ say(['th',th]);
+ if(!chooseParams(a,face)){say(['r','← planner: no safe pose found for this view'],['th','Skip it; the other views cover this.']);a.skip=true;return}
+ if(a.rej)say(['r',`← planner: ${a.rej} pose${a.rej>1?'s':''} rejected (reach or wrist), new pose chosen`]);
+ const calls={over:()=>[C(`robot.present(${fmt(a)})`),C('light.set(sectors="all"); camera.capture()'),C('cv.measure(img); cv.anomaly(img)')],
+  retake:()=>[C(`robot.present(${fmt(a)})`),C('camera.capture(); cv.measure(img); cv.segment_defects(img)')],
+  rake:()=>[C('light.set(sectors="upper left")'),C(`robot.present(${fmt(a)})`),C('camera.capture(); cv.segment_defects(img)')],
+  macro:()=>[C(`robot.present(${fmt(a)})`),C('camera.capture(cam="macro", burst=3); cv.segment_defects(img)')],
+  blow:()=>[C(`robot.present(${fmt(a)})`),C('air.blow(ms=300)')],
+  spin:()=>[C(`robot.spin(tilt=${a.el.toFixed(0)}°, deg=${a.dir>0?'+':'-'}360, frames=8)`),C('camera.capture(burst=8); cv.segment_defects(frames)')],
+  scan:()=>[C(`robot.sweep_through_laser(face="${face}", speed=60)`),C('profiler.scan(); cv3d.check(height_map)')],
+  ask:()=>[C(`operator.ask(images=3, question="${a.q}")`)]}[a.t]();
+ say(...(a.pre||[]),...calls,...(a.calls||[]));if(a.t!='ask')g.nv++;g.used+=AT[a.t].rt;
+ if(a.t=='scan')hmStart(a);
+ phaseUI();}
+function obsAct(a){const o=a.o;
+ say([o[0],'← '+o[1]],...(a.post||[]));
+ S.bel=a.bel;S.belOn=true;S.boxes=a.box?[a.box]:[];
+ S.res=o[0]=='ng'?'NG':o[0]=='ok'||o[0]=='op'?'OK':'?';resUI()}
+
+/* height map from the profiler, drawn column by column as the gear crosses the laser */
+let hmA=null;
+function hmStart(a){hmA=a;hmBox.style.display='block';hx.fillStyle='#0b0e13';hx.fillRect(0,0,220,165);a.col=0}
+function hmDraw(u){const a=hmA;if(!a)return;const W=220,H=165,sp=G.r+18,N=teethN(G.D),p2=2*Math.PI/N,Rr=G.r-2.25*G.D/(N+2),hmk=a.hm;
+ const toCol=Math.floor(u*W);for(let c=a.col;c<toCol;c++){const x=(c/W*2-1)*sp*1.0;
+  for(let rI=0;rI<H;rI++){const y=(1-rI/H*2)*sp*.75;const rho=Math.hypot(x,y);let col='#0b0e13';
+   if(rho>G.rb&&rho<G.r){let th=Math.atan2(y,x);if(th<0)th+=2*Math.PI;const f=(th/p2)%1,tooth=rho<Rr||f<.12||f>.88||(Math.abs(f-.5)>.22&&rho<Rr+(G.r-Rr)*.5);
+    if(tooth){let h=.55+Math.sin(x*.9)*.015+((c*7+rI*13)%17)/17*.03;const dd=Math.hypot(x-G.rb*1.4,y+G.rb*.6);if(hmk=='stain'&&dd<G.rb*.5)h+=.004;if(hmk=='dent'&&dd<G.rb*.32)h-=.35*(1-dd/(G.rb*.32));
+     const v=Math.max(0,Math.min(1,h));col=`hsl(${240-v*200},70%,${35+v*25}%)`}}
+   hx.fillStyle=col;hx.fillRect(c,rI,1,1)}}a.col=Math.max(a.col,toCol)}
+
+function step(dt){
+ btex.offset.x-=V*dt/300;
+ for(const g of pool){
+  if(g.mode=='approach'){g.x+=V*dt;if(g.x>=0){g.x=0;g.mode='wait'}}
+  else if(g.mode=='exit'){g.x+=V*dt;if(g.x>800)g.mode='off'}
+  else if(g.mode=='fall'){g.kick+=dt;const fl=BIN.floor;if(g.y>fl){g.vy-=9810*dt;g.y=Math.max(fl,g.y+g.vy*dt)}if(g.kick>3)g.mode='off'}
+ }
+ if(S.ph<0){const w=pool.find(g=>g.mode=='wait')||pool.find(g=>g.mode=='approach');if(!w){spawn();return}
+  Object.assign(S,{st:w,ph:0,t:0,res:''});onStart('feed');phaseUI();}
+ S.t+=dt;const g=S.st,id=PH[S.ph].id;let p=0;
+ pump(dt);A_.flash=0;A_.laser=0;A_.puff=0;S.icam=id=='pick'&&S.t<DUR.pick*.45?'wrist':'main';
+ const open=(a,b,pp)=>{if(pp>a)A_.q=lerp(G.qg,G.qo,ez((pp-a)/(b-a)))},close=(a,b,pp)=>{if(pp>a)A_.q=lerp(G.qo,G.qg,ez((pp-a)/(b-a)))};
+ if(id=='lookB'||id=='lookA'){
+  S.at+=dt;const a=S.acts[S.ai];if(a.cam=='macro')S.icam='macro';if(a.t=='blow')S.icam='cell';
+  const u=S.at-a.tt,k=a.skip?1:Math.max(0,Math.min(1,u/AT[a.t].d)),mv={spin:.28,scan:.25}[a.t]??.45;
+  const keys=a.via?[[.5,a.via],[1,a.tg]]:[[1,a.tg]];
+  if(a.skip||u<0||a.t=='ask'){}
+  else if(k<mv)cur=path(k/mv,keys);
+  else if(a.t=='spin'){const s=Math.min(1,(k-mv)/.64);cur=spinPose(a,a.dir*2*Math.PI*ez(s));const f=s*8;A_.flash=s>0&&s<1&&f-Math.floor(f)<.16?1:0}
+  else if(a.t=='scan'){const s=Math.min(1,(k-mv)/.6);cur=sweepPose(a,s);A_.laser=s<1?1:0;hmDraw(s)}
+  else if(a.t=='blow'){cur=cp(a.tg);A_.puff=k>.55&&k<.8?1:0;if(k>.66&&g.dust&&g.dust.visible)g.dust.visible=false}
+  else{cur=cp(a.tg);A_.flash=k>.5&&k<.57?1:0}
+  if(a.glare&&k>.55)S.glare=true;
+  if(k>.86&&!a.obs&&!a.skip){a.obs=true;obsAct(a)}
+  if(k>=1){if(S.ai<S.acts.length-1){S.ai++;startAct()}else p=1}
+ }else{p=Math.min(1,S.t/(id=='feed'?1:DUR[id]));
+ switch(id){
+  case'feed':p=g.mode=='wait'?Math.min(1,(S.ev.w=(S.ev.w||0)+dt)/.3):0;cur=cp(PO.home);break;
+  case'pick':cur=path(p,[[.4,S.dn],[.62,S.dn],[1,PO.home]]);close(.42,.58,p);
+   if(p>=.6&&!S.ev.gr){S.ev.gr=1;grab(g)}break;
+  case'regrip':cur=path(p,S.keys);{const q=x=>x;
+   if(p>q(.28)&&p<q(.36))open(q(.28),q(.34),p);
+   if(p>q(.33)&&!S.ev.dr){S.ev.dr=1;drop(g,'stand');g.x=G.Pn.x;g.z=G.Pn.z;g.y=G.Pn.y-G.T/2}
+   if(p>q(.8))close(q(.8),q(.86),p);
+   if(p>q(.87)&&!S.ev.rg){S.ev.rg=1;grab(g)}}break;
+  case'decide':cur=cp(S.from);
+   if(p>.3&&!S.ev.d){S.ev.d=1;const pl=g.plan,used=(g.ng?FIX_NG:FIX_OK)+g.used;
+    say(['th',pl.end],...(pl.endCalls||[]),g.ng?['ng',`verdict: NG, ${pl.why}. ${g.nv} views, ${used.toFixed(1)} s of 15`]:['ok',`verdict: OK. ${g.nv} views, ${used.toFixed(1)} s${used>15?': over budget while the operator answered':' of 15'}`]);
+    S.res=g.ng?'NG':'OK';S.bel=g.ng?.02:.98;S.belOn=true;S.boxes=[];
+    RECENT.unshift({id:g.id,ng:g.ng,n:g.nv,t:used,note:pl.note});if(RECENT.length>6)RECENT.length=6;drawRecent();phaseUI()}break;
+  case'out':
+   if(g.ng){cur=path(p,S.keys);open(.69,.77,p);
+    if(p>.72&&!S.ev.dr){S.ev.dr=1;drop(g,'fall');g.vy=0;g.kick=0}}
+   else{cur=path(p,S.keys);open(.7,.78,p);
+    if(p>.74&&!S.ev.dr){S.ev.dr=1;drop(g,'exit');g.y=0;g.z=0}}break;
+  case'home':cur=path(p,[[1,PO.home]]);A_.q=G.qo;break;
+ }}
+ if(p>=1){
+  onEnd(id);
+  if(id=='home'){S.ph=-1;S.cyc++;S.done++;g.ng?S.ng++:S.ok++;S.res='';phaseUI()}
+  else{S.ph++;if(id=='lookB'&&g.ng)S.ph=PH.findIndex(x=>x.id=='decide');S.t=0;onStart(PH[S.ph].id);phaseUI()}
+  if(S.stepping){S.stepping=false;S.play=false;playUI()}
+ }
+}
+function onStart(id){const g=S.st;S.from=cp(cur);S.ev={};S.keys=null;
+ const C=t=>['c','→ '+t];
+ if(id=='feed'){hmBox.style.display='none';g.plan=script(g);Object.assign(S,{bel:.5,belS:.5,belOn:false,boxes:[],glare:false});say(['sep',`Gear #${g.id}`],['ev',`event: S1, gear #${g.id} at the stop; time_left() = 15.0 s`])}
+ if(id=='pick'){S.dn=mkPose([0,G.T/2,g.z],[0,-1,0],[1,0,0]);const off=g.z.toFixed(1);say(['th','Before gripping, check with the wrist camera where the gear sits and that nothing is in the bore.'],C('camera.capture(cam="wrist"); cv.locate(img)'),['r',`← gear against the stop, ${Math.abs(g.z).toFixed(1)} mm ${g.z<0?'towards the camera':'towards the robot'}, turned ${g.yaw.toFixed(0)}°; bore clear`],C(`robot.pick("station", grip="bore", offset_z=${off})`))}
+ if(id=='lookB'||id=='lookA'){S.acts=id=='lookB'?g.plan.B:g.plan.A;S.ai=0;startAct();if(id=='lookB')spawn()}
+ if(id=='regrip'){S.keys=route([[.16,PO.nUp],[.28,PO.nIn],[.36,PO.nIn],[.46,PO.nOut],[.6,PO.nTop],[.72,PO.nPre],[.8,PO.nInB],[.88,PO.nInB],[1,PO.nLift]]);
+  say(C('robot.regrip("stand")'));hmBox.style.display='none'}
+ if(id=='decide'){hmBox.style.display='none';S.boxes=[];S.glare=false}
+ if(id=='out'){S.keys=route(g.ng?[[.3,PO.mid],[.52,PO.binUp],[.68,PO.bin],[.8,PO.bin],[1,PO.binUp]]:[[.35,PO.mid],[.55,PO.placeUp],[.7,PO.placeDown],[.8,PO.placeDown],[1,PO.placeUp]]);
+  say(C(g.ng?'robot.drop_in_bin()':`robot.place_on_belt(x=${G.xp.toFixed(0)}, side_up="B")`))}
+ if(id=='home')say(C(`log.record(#${g.id}, ${g.ng?'NG':'OK'}, images=${g.nv}, reasoning)`),C('robot.move_to("home")'));
+}
+function onEnd(id){const g=S.st;
+ ({pick:()=>say(['r',`← gripped, jaw stroke says bore ${(.36*G.D).toFixed(1)} mm: right part type`]),
+  regrip:()=>say(['r','← gripped from side B, S2 clear']),
+  out:()=>say(['r',g.ng?'← dropped, S3 saw it':'← placed B side up']),home:()=>say(['r','← ready for the next gear'])})[id]?.();
+}
+
+function pose(){
+ ik(cur.p,cur.q);setJoints();
+ for(const j of jaws)j.position.y=A_.q;
+ const f=A_.flash;mat.ring.emissiveIntensity=f?1.3:.1;flashL.intensity=f?1:0;
+ laser.visible=!!A_.laser;if(puff)puff.visible=!!A_.puff;
+ camTag.classList.toggle('flash',!!f);
+ for(const g of pool){g.o.visible=g.mode!='off';if(!g.o.visible)continue;
+  if(g.mode=='held'){const w=heldWorld(g);g.o.position.copy(w.p);g.o.quaternion.copy(w.q)}
+  else{g.o.position.set(g.x,G.T/2+g.y,g.z);g.o.quaternion.copy(g.q)}}
+}
+function resUI(){const h=$('hRes');
+ if(!S.res){h.textContent='Looking…';h.className='tag wait';return}
+ if(S.res=='?'){h.textContent='Not sure yet';h.className='tag q';return}
+ h.textContent=S.res=='OK'?'Nothing wrong so far':'Defect found';h.className='tag '+(S.res=='OK'?'ok':'ng')}
+function phaseUI(){
+ const g=S.st,skip=g&&g.ng&&S.ph>=2;
+ [...$('phList').children].forEach((li,i)=>{li.classList.toggle('on',i==S.ph);li.classList.toggle('skip',!!(skip&&(PH[i].id=='regrip'||PH[i].id=='lookA')))});
+ const p=PH[S.ph];$('hName').textContent=p?`${S.ph+1}. ${p.n}`:'Waiting for the next gear';
+ const id=p&&p.id,look=id=='lookB'||id=='lookA',a=look&&S.acts[S.ai];
+ if(!look)$('hTxt').textContent=p?p.t:'The next gear arrives within the 15 s; the model skips most of the wait.';
+ const h=$('hSide');
+ if(look){h.className='tag v'}
+ else{h.textContent={feed:'Gear on belt',pick:'Gripping the bore',regrip:'Regripping',decide:'Agent decides',out:g&&g.ng?'To reject bin':'Back to belt, B up',home:'Robot returning'}[id]||'Robot at home';h.className='tag b'}
+ const r=$('hRes');
+ if(look)resUI();
+ else if(p&&S.ph>=5&&g&&S.res){r.textContent=g.ng?'NG: goes to reject bin':'OK: back to the belt';r.className='tag '+(g.ng?'ng':'ok')}
+ else if(p&&S.ph>2&&g){resUI()}
+ else{r.textContent=`Checked ${S.done} · OK ${S.ok} · NG ${S.ng}`;r.className='tag wait'}
+}
+function playUI(){$('bPlay').textContent=S.play?'Pause':'Play'}
+function setupPanel(){const{D,dj,tx,qg,qo,fw}=G;
+ $('setup').innerHTML=`<div><span>Bore</span><b>${(.36*D).toFixed(1)} mm</b></div><div><span>Jaw circle, released → gripped</span><b>${(2*(qo+fw/2)).toFixed(1)} → ${(2*(qg+fw/2)).toFixed(1)} mm</b></div><div><span>Grip depth in the bore</span><b>${dj.toFixed(0)} mm</b></div><div><span>Gear centre from flange</span><b>${(tx-80).toFixed(0)} mm</b></div><div><span>View distance</span><b>220–420 mm</b></div><div><span>Pixel size, main → macro</span><b>0.055 → 0.0075 mm</b></div>`}
+function calc(){const{D,T,tx,dj}=G,m=7850*Math.PI/4*((D/1e3)**2-(.36*D/1e3)**2)*(T/1e3),F=3*m*(9.81+9.81)/.3,
+ grip=1.1,pay=grip+m,arm=(tx-80)/1e3,Mw=m*9.81*arm+grip*9.81*.05;
+ const rows=[['Gear mass','steel, '+D+' × '+T+' mm',m.toFixed(2)+' kg'],
+  ['Total jaw force, outward','safety 3, μ 0.3, robot acceleration 1 g; per jaw '+(F/3).toFixed(0)+' N',F.toFixed(0)+' N'],
+  ['Robot payload','gripper with jaws ≈ 1.1 kg + gear; pick a 5 kg class arm or bigger',pay.toFixed(1)+' kg'],
+  ['Wrist moment','gear centre '+(tx-80).toFixed(0)+' mm from the flange; compare with the allowed J5/J6 moment',Mw.toFixed(2)+' N·m'],
+  ['1 mm defect, wide view','5 MP, 135 mm field at 400 mm','18 px'],
+  ['1 mm defect, macro camera','12 MP, field about 30 mm wide at 150 mm','≈ 130 px'],
+  ['3D height resolution','laser profiler class above; a 0.05 mm dent is 10× the noise','≈ 5 µm'],
+  ['Cycle time','typical good gear, of 15 s; a clear reject ≈ 7 s','≈ 13.6 s']];
+ $('calc').innerHTML=rows.map(([a,b,c])=>`<div><span>${a}<small>${b}</small></span><b>${c}</b></div>`).join('')}
+
+/* live camera picture: sensor noise, glare, and what the vision models found */
+const ov=$('ov'),ox=ov.getContext('2d'),DPR=Math.min(devicePixelRatio,2);let LASTIC=null;
+const _c=new THREE.Vector3(),_e=new THREE.Vector3();
+function drawOv(ic){const W=ov.width,H=ov.height,d=DPR;if(!W)return;ox.clearRect(0,0,W,H);
+ for(let i=0;i<320;i++){ox.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.18)';ox.fillRect(Math.random()*W,Math.random()*H,1.4*d,1.4*d)}
+ const vg=ox.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');ox.fillStyle=vg;ox.fillRect(0,0,W,H);
+ if(S.glare){const g=ox.createRadialGradient(W*.66,H*.64,2,W*.66,H*.64,W*.4);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');ox.fillStyle=g;ox.fillRect(0,0,W,H)}
+ const g=S.st;
+ if(g&&g.mode=='held'&&S.boxes.length){g.o.updateMatrixWorld(true);ic.updateMatrixWorld(true);ic.getWorldPosition(_e);const f=H/2/Math.tan(ic.fov*DEG/2);
+  ox.font=`600 ${11*d}px ui-monospace,Menlo,Consolas,monospace`;ox.textBaseline='alphabetic';
+  for(const b of S.boxes){_c.copy(b.L).applyMatrix4(g.o.matrixWorld);const dist=_c.distanceTo(_e);const pc=_c.clone().project(ic);
+   if(pc.z>1||Math.abs(pc.x)>1.3||Math.abs(pc.y)>1.3)continue;
+   const x=(pc.x+1)/2*W,y=(1-pc.y)/2*H,rp=Math.max(7*d,b.rad*f/dist),col={g:'#3ddc84',y:'#ffc531',r:'#ff4d5a'}[b.col];
+   ox.strokeStyle=col;ox.lineWidth=2*d;ox.beginPath();b.circ?ox.arc(x,y,rp,0,6.283):ox.rect(x-rp,y-rp,2*rp,2*rp);ox.stroke();
+   const tw=ox.measureText(b.lab).width+8*d,lx=Math.min(Math.max(2*d,x-rp),W-tw-2*d),ly=Math.max(16*d,y-rp-3*d);
+   ox.fillStyle=col;ox.fillRect(lx,ly-14*d,tw,16*d);ox.fillStyle='#000';ox.fillText(b.lab,lx+4*d,ly-2*d)}}
+ const id=PH[S.ph]?.id,a=(id=='lookB'||id=='lookA')&&S.acts[S.ai];
+ ox.font=`${10*d}px ui-monospace,Menlo,Consolas,monospace`;ox.fillStyle='rgba(255,255,255,.8)';
+ ox.fillText(`exp 0.4 ms · gain ${S.glare?'0.0':'2.1'} dB${a&&a.dist?` · focus ${a.dist.toFixed(0)} mm`:''}`,6*d,H-6*d)}
+
+/* the parts of the HUD that change every frame */
+function hudTick(){const id=PH[S.ph]?.id,look=id=='lookB'||id=='lookA',a=look&&S.acts[S.ai];
+ S.belS+=(S.bel-S.belS)*.06;const b=$('bel'),v=S.belS;
+ b.style.visibility=S.ph>=2&&S.belOn?'visible':'hidden';
+ const pct=v>=.5?`OK ${Math.round(v*100)}%`:`NG ${Math.round((1-v)*100)}%`;
+ $('belI').style.width=(v*100).toFixed(1)+'%';$('belI').style.background=v>.7?'var(--ok)':v>.35?'#d99a00':'var(--red)';if($('belT').textContent!=pct)$('belT').textContent=pct;
+ const ob=$('opBox');
+ if(look&&a){const u=S.at-(a.tt||0),k=u/AT[a.t].d,t=u<0?'Thinking…':a.t=='ask'?`Waiting for a person… ${Math.max(0,u*1.0).toFixed(1)} s`:`View ${S.st.nv}: ${AT[a.t].l}`;
+  const h=$('hSide');if(h.textContent!=t)h.textContent=t;
+  if(a.t=='ask'&&u>=0){ob.style.display='block';$('opQ').textContent=a.q;const ans=k>.72;$('opP').classList.toggle('hit',ans);$('opA').textContent=ans?'Tapped Pass: “Outside the contact ring, so it\'s cosmetic. Keep it as an example.”':'Waiting for an answer…'}
+  else ob.style.display='none'}
+ else ob.style.display='none'}
+
+/* labels */
+const tmp=new THREE.Vector3();
+function updLabels(){const w=view.clientWidth,h=view.clientHeight;
+ labels.forEach((l,i)=>{const el=document.getElementById('lb'+i);if(!el)return;
+  if(!P.labels||(l.o===env.userData.anchor&&!P.env)){el.style.display='none';return}
+  tmp.copy(l.off);l.o.localToWorld(tmp);tmp.project(cam);
+  if(tmp.z>1||Math.abs(tmp.x)>1.05||Math.abs(tmp.y)>1.05){el.style.display='none';return}const lx=(tmp.x+1)/2*w,ly=(1-tmp.y)/2*h;if(P.cam&&lx>w-iw-40&&ly>h-ih-40){el.style.display='none';return}el.style.display='';el.style.left=lx+'px';el.style.top=ly+'px'})}
+
+/* views */
+const VIEWS={iso:[[1100,760,-1150],[0,120,60]],close:[[520,330,-640],[0,170,-120]],top:[[0,2100,2],[0,0,40]],end:[[1600,260,0],[0,140,40]]};
+cam.position.set(...VIEWS.iso[0]);ctl.target.set(...VIEWS.iso[1]);
+let tw=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goView(k){const[p,t]=VIEWS[k];tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()};
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==k))}
+
+let iw=0,ih=0;
+function resize(){const w=view.clientWidth,h=view.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ iw=Math.round(Math.min(300,w*.4));ih=Math.round(iw*.75);camTag.style.right='12px';camTag.style.bottom=(12+ih)+'px';camTag.style.width=iw+'px';ov.style.right='12px';ov.style.bottom='12px';ov.style.width=iw+'px';ov.style.height=ih+'px';ov.width=Math.round(iw*DPR);ov.height=Math.round(ih*DPR)}
+const ro=new ResizeObserver(resize);ro.observe(view);
+
+function setXray(on){for(const k of XR){const m=mat[k];m.transparent=on;m.opacity=on?.22:1;m.depthWrite=!on}}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S.play)step(dt*P.speed);
+ if(tw){const k=reduce?1:Math.min(1,(now-tw.s)/700),e=ez(k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
+ ctl.update();pose();
+ const w=view.clientWidth,h=view.clientHeight;
+ R3.setScissorTest(false);R3.setViewport(0,0,w,h);R3.setClearColor(0x000000,0);R3.render(scene,cam);
+ if(P.cam&&iw){R3.setScissorTest(true);R3.setViewport(w-iw-12,12,iw,ih);R3.setScissor(w-iw-12,12,iw,ih);R3.setClearColor(0x050607,1);
+  const ev=env.visible,lv=laser.visible;env.visible=false;laser.visible=false;if(P.xray)setXray(false);const ic=S.icam=='macro'?macCam:S.icam=='cell'?cellCam:S.icam=='wrist'&&wristCam?wristCam:inspCam;LASTIC=ic;if(camTag.textContent!=CAMNAME[S.icam]+', live view')camTag.textContent=CAMNAME[S.icam]+', live view';R3.render(scene,ic);if(P.xray)setXray(true);env.visible=ev;laser.visible=lv;R3.setScissorTest(false)}
+ camTag.style.display=P.cam?'':'none';ov.style.display=P.cam?'':'none';if(P.cam&&LASTIC)drawOv(LASTIC);hudTick();
+ updLabels();requestAnimationFrame(loop)}
+
+function syncInputs(){$('iD').value=P.D;$('iT').value=P.T;$('iS').value=P.speed;$('cL').checked=P.labels;$('cE').checked=P.env;$('cX').checked=P.xray;$('cC').checked=P.cam;
+ $('oD').textContent=P.D+' mm';$('oT').textContent=P.T+' mm';$('oS').textContent=(+P.speed).toFixed(1)+'×';env.visible=P.env;
+ setXray(P.xray);for(const k of XR)mat[k].needsUpdate=true}
+$('iD').addEventListener('input',e=>{P.D=+e.target.value;syncInputs();build()});
+$('iT').addEventListener('input',e=>{P.T=+e.target.value;syncInputs();build()});
+$('iS').addEventListener('input',e=>{P.speed=+e.target.value;syncInputs()});
+$('cL').addEventListener('change',e=>{P.labels=e.target.checked});
+$('cE').addEventListener('change',e=>{P.env=e.target.checked;syncInputs()});
+$('cX').addEventListener('change',e=>{P.xray=e.target.checked;syncInputs()});
+$('cC').addEventListener('change',e=>{P.cam=e.target.checked});
+$('bPlay').addEventListener('click',()=>{S.play=!S.play;S.stepping=false;playUI()});
+$('bStep').addEventListener('click',()=>{S.stepping=true;S.play=true;playUI()});
+$('bReset').addEventListener('click',()=>{S.done=S.ok=S.ng=0;reset();S.play=true;playUI()});
+document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
+
+function start(d){if(d&&d.P)Object.assign(P,d.P);syncInputs();build();resize();playUI();requestAnimationFrame(loop)}
+window.claude?.hot?.snapshot?.(()=>({P}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+}
+</script>
+</body>
+</html>
