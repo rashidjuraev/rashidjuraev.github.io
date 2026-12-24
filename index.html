@@ -54,7 +54,7 @@ section h2{margin-bottom:28px}.two h2{margin:0}
 .project{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;border-top:3px solid var(--ink);padding-top:20px}
 .project h3{font-size:28px;font-weight:800}
 .project video{display:block;width:100%;aspect-ratio:16/9;background:#000}.project img,.project video{border:1px solid var(--line);border-radius:8px;margin-top:16px}
-.project p+p{margin-top:10px}
+.project .cap{font-size:14px;margin-top:10px}.project img{background:#fff}.project p+p{margin-top:10px}
 .eps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px}
 .eps a{text-decoration:none;display:block}.eps a:hover h3{text-decoration:underline}
 .eps img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:12px}
@@ -96,7 +96,7 @@ section h2{margin-bottom:28px}.two h2{margin:0}
 </main>
 <footer class="band contact" id="contact" data-label="Contact"><div class="in"><h2>Get in touch</h2><p>For research collaborations, questions, or just to say hello.</p><a class="mail" id="mail"></a><p id="place"></p><div class="acts" id="footLinks"></div></div></footer>
 
-<script src="content.js?v=3"></script>
+<script src="content.js?v=4"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -114,7 +114,7 @@ const fill=(sec,list,items,html,need,min=1)=>{
   if(!items.length&&!(draft&&need))$(sec).hidden=true;
 };
 fill('news','newsList',SITE.news,n=>`<div class="row"><b>${esc(n.date)}</b><div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${ext(n.link,'Read more')}</div></div>`,'');
-fill('projects','projectList',SITE.projects,p=>`<article class="project"><div><h3>${esc(p.title)}</h3>${p.video?`<video controls muted loop playsinline preload="none" poster="${esc(p.image)}" aria-label="${esc(p.alt)}"><source src="${esc(p.video)}" type="video/mp4"></video>`:p.image?`<img src="${esc(p.image)}" alt="${esc(p.alt)}" loading="lazy">`:''}</div><div><p>${esc(p.text)}</p><p class="soft">${(p.tags||[]).map(esc).join(', ')}</p><p>${ext(p.link,p.linkText||'View project')}</p></div></article>`,'Add 2 to 4 recent projects. Each needs a name, the problem, what you did, the result, and a picture or link if you have one.',3);
+fill('projects','projectList',SITE.projects,p=>`<article class="project"><div><h3>${esc(p.title)}</h3>${p.video?`<video controls muted loop playsinline preload="none" poster="${esc(p.image)}" aria-label="${esc(p.alt)}"><source src="${esc(p.video)}" type="video/mp4"></video>`:p.image?`<img src="${esc(p.image)}" alt="${esc(p.alt)}" loading="lazy">`:''}${p.caption?`<p class="cap soft">${esc(p.caption)}${p.credit?` ${ext(p.credit.link,p.credit.text)}, ${ext(p.credit.licenceLink,p.credit.licence)}.`:''}</p>`:''}</div><div><p>${esc(p.text)}</p><p class="soft">${(p.tags||[]).map(esc).join(', ')}</p><p>${ext(p.link,p.linkText||'View project')}</p></div></article>`,'Add 2 to 4 recent projects. Each needs a name, the problem, what you did, the result, and a picture or link if you have one.',3);
 fill('publications','pubList',SITE.publications,p=>`<div class="row"><b>${esc(p.year)}</b><div><h3>${esc(p.title)}</h3><p>${esc(p.authors)}</p><p class="soft">${esc(p.venue)}</p>${ext(p.link,'Read paper')}</div></div>`,'Your papers go here: title, authors, journal or conference, year and link.');
 fill('podcast','epList',SITE.episodes,e=>`<a href="https://www.youtube.com/watch?v=${esc(e.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(e.id)}/hqdefault.jpg" alt="" loading="lazy"><h3 lang="uz">${esc(e.title)}</h3><p class="soft">${esc(e.english)}. ${esc(e.length)}</p></a>`,'Add an episode.');
 $('nav').innerHTML=[...document.querySelectorAll('[data-label]')].filter(s=>!s.hidden).map(s=>`<a href="#${s.id}">${s.dataset.label}</a>`).join('');

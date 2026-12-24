@@ -34,7 +34,10 @@ const SITE = {
       title: "RepSegNet",
       text: "Hospitals and small devices often can’t run heavy AI models. RepSegNet trains as a rich network, then folds into a simpler one for use. In our paper, that folding step cut the number of parameters by 80.5%.",
       tags: ["Medical imaging", "Segmentation", "Deep learning"],
-      image: "",
+      image: "images/repsegnet-figure-8.png",
+      alt: "Two rows of three pictures: a microscope image of plasma cells, the expert’s cell outlines, and RepSegNet’s prediction, which closely match",
+      caption: "Plasma cells under the microscope (a, d), the reference outlines (b, e) and RepSegNet’s result (c, f).",
+      credit: { text: "Figure 8, Juraev et al., Scientific Reports 2026", link: "https://doi.org/10.1038/s41598-025-34973-6", licence: "CC BY-NC-ND 4.0", licenceLink: "https://creativecommons.org/licenses/by-nc-nd/4.0/" },
       link: "https://doi.org/10.1038/s41598-025-34973-6",
     },
     {
