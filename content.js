@@ -66,7 +66,7 @@ const SITE = {
     },
     {
       title: "Factory agent",
-      text: "An AI agent for a gear factory’s business system, built through hands-on course labs with a fictional company. It answers questions from the database and factory documents using only what each user is allowed to see. It can prepare changes to orders, but a person must approve them before anything is saved. The 3D demo takes the idea to the factory floor: a simulated agent directs a robot arm to inspect gears, looks closer when unsure, and asks a person about borderline cases.",
+      text: "The teaching project from my three-day course on building agents: an AI agent for the business and production system of a fictional gear factory. It answers questions from the database and factory documents using only what each user is allowed to see. It can prepare changes to orders, but a person must approve them before anything is saved. The 3D demo takes the idea to the factory floor: a simulated agent directs a robot arm to inspect gears, looks closer when unsure, and asks a person about borderline cases.",
       tags: ["LLM agents", "Tool calling", "RAG", "PostgreSQL", "Robotics", "3D"],
       image: "images/factory-agent-robot-cell.jpg",
       alt: "3D model of a robot arm holding a gear above a conveyor belt, with a live camera view",
