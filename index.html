@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rashid Juraev</title>
+<meta name="description" content="Rashid Juraev works on deep learning for medical image segmentation at Kyungpook National University, and hosts the Yap-Yangi Podcast.">
+<meta property="og:title" content="Rashid Juraev">
+<meta property="og:description" content="Deep learning for medical image segmentation. Projects, publications and the Yap-Yangi Podcast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0f22);--ink:light-dark(#2c1235,#fbeaf2);--soft:light-dark(#69506f,#cdb3cf);--pink:light-dark(#f8c9da,#48203f);--line:light-dark(#e6d5e3,#51354f);--accent:light-dark(#a3195b,#ff9cc4)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5.2vw,64px);line-height:1.03;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+h3{font-size:21px;line-height:1.25}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.soft{color:var(--soft)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header a{text-decoration:none;display:flex;align-items:center;min-height:56px;font-weight:500}
+header a:hover{text-decoration:underline}
+header .me{font-weight:800;font-size:19px;white-space:nowrap}
+nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}nav a{flex:none}
+.hero{background:var(--pink);display:grid;grid-template-columns:1.1fr .9fr}
+.hero>div{padding:clamp(40px,6vw,88px) clamp(20px,5vw,72px) clamp(40px,6vw,88px) max(5vw,16px,calc((100vw - 1180px)/2));align-self:center;display:grid;gap:24px}
+.hero p{font-size:19px;max-width:34em}
+.hero img{width:100%;height:100%;min-height:420px;max-height:680px;object-fit:cover;object-position:50% 70%}
+.acts{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.acts a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+.btn{background:var(--ink);color:var(--bg);padding:0 22px;border-radius:6px;text-decoration:none}
+.two{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,72px);align-items:center}
+.two>div:first-child{display:grid;gap:16px}
+.scan{position:relative;border-radius:10px;overflow:hidden;background:#f6c3d6}
+.scan svg{display:block;width:100%;height:auto}
+.scan svg+svg{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}
+.scan i{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;margin-left:-1px;background:#fff}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:6px 0 0}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+section h2{margin-bottom:28px}.two h2{margin:0}
+.row{display:grid;grid-template-columns:150px 1fr;gap:6px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.row>b{color:var(--accent)}
+.row p{max-width:42em}
+.projects{display:grid;gap:40px}
+.project{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;border-top:3px solid var(--ink);padding-top:20px}
+.project h3{font-size:28px;font-weight:800}
+.project img{border:1px solid var(--line);border-radius:8px;margin-top:16px}
+.project p+p{margin-top:10px}
+.eps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px}
+.eps a{text-decoration:none;display:block}.eps a:hover h3{text-decoration:underline}
+.eps img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:12px}
+.eps h3{font-size:18px}.eps p{font-size:15px;margin-top:6px}
+.pinkband{background:var(--pink)}.pinkband .soft{color:var(--ink)}
+.need{border:2px dashed var(--accent);border-radius:8px;padding:18px 20px;margin-top:8px}
+.contact{background:#2c1235;color:#fbeaf2}
+.contact .in{display:grid;gap:22px}.contact h2{margin:0}
+.mail{font-size:clamp(19px,3.4vw,38px);font-weight:800;overflow-wrap:anywhere;width:fit-content}
+@media(max-width:820px){
+.hero,.two,.project{grid-template-columns:minmax(0,1fr)}
+.hero>div{padding:40px max(5vw,16px)}.hero img{min-height:0;height:auto;aspect-ratio:1;object-position:50% 80%}
+.eps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){header .in{flex-wrap:wrap;gap:0}header .me{min-height:44px}nav{width:100%}nav a{min-height:44px}html{scroll-padding-top:104px}.eps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="me" href="#top">Rashid Juraev</a>
+<nav aria-label="Main" id="nav"></nav></div></header>
+<main id="top">
+<div class="hero"><div><h1 id="headline"></h1><p id="intro"></p><div class="acts" id="acts"></div></div><img id="photo" alt="Rashid Juraev standing outdoors in front of green trees"></div>
+
+<section class="band" id="research"><div class="in two">
+<div><h2>What image segmentation does</h2>
+<p>A tissue image is only coloured dots to a computer. Segmentation decides, pixel by pixel, which dots belong to which cell, so that cells can be counted and measured.</p>
+<p class="soft">Drag the slider to compare. This is a drawn illustration, not patient data or a model’s output.</p></div>
+<div><div class="scan" id="scan"></div>
+<input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare the image with its segmentation">
+<div class="ends"><span>Image</span><span>Segmented cells</span></div></div>
+</div></section>
+
+<section class="band" id="news" data-label="News"><div class="in"><h2>News</h2><div id="newsList"></div></div></section>
+<section class="band" id="projects" data-label="Projects"><div class="in"><h2>Projects</h2><div class="projects" id="projectList"></div></div></section>
+<section class="band" id="publications" data-label="Publications"><div class="in"><h2>Publications</h2><div id="pubList"></div></div></section>
+<section class="band pinkband" id="podcast" data-label="Podcast"><div class="in"><h2>Yap-Yangi Podcast</h2><p style="max-width:38em;margin-bottom:28px">Long conversations in Uzbek about books, science and technology.</p><div class="eps" id="epList"></div></div></section>
+</main>
+<footer class="band contact" id="contact" data-label="Contact"><div class="in"><h2>Get in touch</h2><p>For research collaborations, questions, or just to say hello.</p><a class="mail" id="mail"></a><p id="place"></p><div class="acts" id="footLinks"></div></div></footer>
+
+<script src="content.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const draft=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
+const ext=(url,text)=>url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`:'';
+$('headline').textContent=SITE.headline;$('intro').textContent=SITE.intro;$('photo').src=SITE.photo;
+const links=Object.entries(SITE.links).map(([k,v])=>ext(v,k)).join('');
+$('acts').innerHTML=`<a class="btn" href="#contact">Get in touch</a>`+links;
+$('footLinks').innerHTML=links;
+$('mail').textContent=SITE.email;$('mail').href='mailto:'+SITE.email;$('place').textContent=SITE.location;
+
+const fill=(sec,list,items,html,need,min=1)=>{
+  $(list).innerHTML=items.map(html).join('')+(draft&&need&&items.length<min?`<div class="need"><b>Only you can see this box.</b> ${need}</div>`:'');
+  if(!items.length&&!(draft&&need))$(sec).hidden=true;
+};
+fill('news','newsList',SITE.news,n=>`<div class="row"><b>${esc(n.date)}</b><div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${ext(n.link,'Read more')}</div></div>`,'');
+fill('projects','projectList',SITE.projects,p=>`<article class="project"><div><h3>${esc(p.title)}</h3>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.alt)}" loading="lazy">`:''}</div><div><p>${esc(p.text)}</p><p class="soft">${(p.tags||[]).map(esc).join(', ')}</p><p>${ext(p.link,'View project')}</p></div></article>`,'Add 2 to 4 recent projects. Each needs a name, the problem, what you did, the result, and a picture or link if you have one.',3);
+fill('publications','pubList',SITE.publications,p=>`<div class="row"><b>${esc(p.year)}</b><div><h3>${esc(p.title)}</h3><p>${esc(p.authors)}</p><p class="soft">${esc(p.venue)}</p>${ext(p.link,'Read paper')}</div></div>`,'Your papers go here: title, authors, journal or conference, year and link.');
+fill('podcast','epList',SITE.episodes,e=>`<a href="https://www.youtube.com/watch?v=${esc(e.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(e.id)}/hqdefault.jpg" alt="" loading="lazy"><h3 lang="uz">${esc(e.title)}</h3><p class="soft">${esc(e.english)}. ${esc(e.length)}</p></a>`,'Add an episode.');
+$('nav').innerHTML=[...document.querySelectorAll('[data-label]')].filter(s=>!s.hidden).map(s=>`<a href="#${s.id}">${s.dataset.label}</a>`).join('');
+
+// Draw one tissue sample twice: stained, and with each cell filled in.
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const blob=(x,y,r,w)=>{const k=9,p=[...Array(k)].map((_,i)=>{const a=i/k*6.283,q=r*(1-w+rnd()*w*2);return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2].map(v=>v.toFixed(1)).join(' ');
+  return 'M'+m(p[k-1],p[0])+p.map((q,i)=>`Q${q.map(v=>v.toFixed(1)).join(' ')} ${m(q,p[(i+1)%k])}`).join('')+'Z'};
+const cells=[];
+for(let r=0;r<6;r++)for(let c=0;c<8;c++){const x=c*92+(r%2?46:0)+rnd()*18,y=r*84+20+rnd()*18;cells.push({b:blob(x,y,43,.09),n:blob(x+rnd()*12-6,y+rnd()*12-6,15+rnd()*8,.16)})}
+const mask=['#ffd23f','#3ddc97','#4cc9f0','#ff7a59','#c8f051'];
+const svg=(bg,f)=>`<svg viewBox="0 0 680 440" aria-hidden="true"><rect width="680" height="440" fill="${bg}"/>${cells.map(f).join('')}</svg>`;
+$('scan').innerHTML=svg('#f6c3d6',c=>`<path d="${c.b}" fill="#ee9dbd" stroke="#dd7fa6" stroke-width="2"/><path d="${c.n}" fill="#6a3a8c"/><path d="${c.n}" fill="none" stroke="#4b2369" stroke-width="3"/>`)
+ +svg('#2c1235',(c,i)=>`<path d="${c.b}" fill="${mask[(i*2+(i>>3))%5]}" stroke="#2c1235" stroke-width="4"/><path d="${c.n}" fill="#2c1235" opacity=".3"/>`)+'<i></i>';
+$('cut').oninput=e=>$('scan').style.setProperty('--cut',e.target.value+'%');
+}
+</script>
+</body>
+</html>
